@@ -43,8 +43,11 @@ KRC-20 token can be added as another `[[route]]` in the config.
       reserve and a fee coin from a node, runs the builder, re-checks its result,
       saves it as pending before sending, submits, waits, moves the reserve on.
       A lost answer re-sends the same signed transaction, so a burn can't be paid twice
-- [ ] First real payout on testnet: point the state file at the 21 Nov reserve
-      coin (or a fresh testnet genesis) and pay to a KasWare testnet wallet
+- [x] First real payout on testnet (16 Dec 2026): 1,000 test DOGK from the
+      21 Nov reserve to a KasWare testnet wallet, transaction
+      a518886d08f241d16756c559dce765324125f25bcc0374d35487289a2d110aba
+- [ ] Run the payout as the bridge's own user (it needs the kaspa SDK that
+      /root/venv holds today) and connect it to the running bridge service
 - [ ] Decide who funds the small KAS deposit each new KCC-20 coin needs (design
       doc: the holder pays about 0.5 KAS as part of the swap)
 - [ ] Choose and verify a second independent KRC-20 indexer, and confirm the
