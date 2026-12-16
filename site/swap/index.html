@@ -193,7 +193,7 @@
   // Settings. ACTIVE picks the network; switch to "mainnet" at launch, once every mainnet
   // value below is filled in.
   // ---------------------------------------------------------------------------------------
-  const ACTIVE = "testnet";
+  const ACTIVE = "mainnet";
   const NETWORKS = {
     testnet: {
       wallet: "kaspa_testnet_10",
@@ -213,7 +213,8 @@
       bridge: "",               // the fresh mainnet bridge wallet, filled in at launch
       kasplex: "https://api.kasplex.org",
       kaspa: "https://api.kaspa.org",
-      opens: 0, closes: 0,      // unix seconds, filled in at launch
+      opens: 1797483600,        // Thu 17 Dec 2026, 4:00 pm AEDT (05:00 UTC)
+      closes: 1805259600,       // Wed 17 Mar 2027, 4:00 pm AEDT (05:00 UTC)
       preview: false,
     },
   };
@@ -243,8 +244,8 @@
 
   function windowState() {
     const now = Date.now() / 1000;
-    if (!C.bridge) return "The swap is not open yet.";
-    if (now < C.opens) return `The swap opens ${new Date(C.opens * 1000).toLocaleString()}.`;
+    const opensTxt = "The swap opens Thursday 17 December 2026 at 4:00 pm AEDT (05:00 UTC).";
+    if (!C.bridge || now < C.opens) return opensTxt;
     if (now > C.closes) return "The swap window has closed.";
     return "";
   }
