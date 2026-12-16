@@ -677,6 +677,7 @@ fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, Stri
             "index": request.reserve.index,
             "value": request.reserve.value,
             "amount": request.reserve_amount,
+            "script_public_key_version": reserve_script.version(),
             "script_public_key": hex(reserve_script.script()),
         },
         "holder_coin": {
@@ -684,6 +685,7 @@ fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, Stri
             "index": 0,
             "value": request.coin_value,
             "amount": request.amount,
+            "script_public_key_version": tx.outputs[0].script_public_key.version(),
             "script_public_key": hex(tx.outputs[0].script_public_key.script()),
         },
         "reserve_after": {
@@ -691,12 +693,14 @@ fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, Stri
             "index": 1,
             "value": request.coin_value,
             "amount": request.reserve_amount - request.amount,
+            "script_public_key_version": tx.outputs[1].script_public_key.version(),
             "script_public_key": hex(tx.outputs[1].script_public_key.script()),
         },
         "payer_after": {
             "transaction_id": id_text,
             "index": 2,
             "value": tx.outputs[2].value,
+            "script_public_key_version": tx.outputs[2].script_public_key.version(),
             "script_public_key": hex(tx.outputs[2].script_public_key.script()),
         },
         "transaction": entry,
@@ -758,7 +762,7 @@ fn made_up_request(feerate: u64) -> Request {
         network: NETWORK.to_string(),
         burn_txid: hex(blake3::hash(b"dogk payout self-test burn 1").as_bytes()),
         feerate,
-        fee_cap: SOMPI_PER_KAS,
+        fee_cap: HARD_FEE_CAP,
         coin_value: SOMPI_PER_KAS / 2,
         covenant_id: *blake3::hash(b"dogk payout self-test covenant").as_bytes(),
         reserve: CoinRef {
@@ -833,6 +837,10 @@ fn self_test_at(harness: &Harness, feerate: u64) {
     assert!(build(harness, &to_self, TEST_ISSUER).is_err());
     let mainnet = Request { network: "mainnet".to_string(), ..first.clone() };
     assert!(build(harness, &mainnet, TEST_ISSUER).is_err());
+    // A cap below the fee the rule asks is refused, not paid.
+    let capped = Request { fee_cap: fee - 1, ..first.clone() };
+    let refused = build(harness, &capped, TEST_ISSUER).expect_err("a fee above the cap");
+    assert!(refused.contains("above the cap"), "{refused}");
     let poor = Request {
         payer: CoinRef { value: 1_000, ..first.payer.clone() },
         ..first.clone()
