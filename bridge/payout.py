@@ -547,6 +547,28 @@ async def pay(cfg: PayoutConfig, node, covenant: str, to: str, amount: int, burn
     return tx["transaction_id"]
 
 
+def reserve_from_chain(chain: dict, issuer_x_only: bytes) -> tuple[str, dict]:
+    """(covenant id, reserve coin) from a `kcc20-launch-chain/1` file: the unspent KCC-20
+    coin owned by the issuer after the last accepted step. Probes never went on chain."""
+    covenant = chain["covenant_id"]
+    spent = {(i["transaction_id"], i["index"]) for step in chain["steps"] for i in step["inputs"]}
+    found = []
+    for step in chain["steps"]:
+        for index, out in enumerate(step["outputs"]):
+            state = out.get("state") or {}
+            if (state.get("contract") == "KCC20" and state.get("owner") == issuer_x_only.hex()
+                    and (step["transaction_id"], index) not in spent):
+                found.append({
+                    "transaction_id": step["transaction_id"], "index": index, "value": out["value"],
+                    "amount": state["amount"],
+                    "script_public_key_version": out["script_public_key_version"],
+                    "script_public_key": out["script_public_key"],
+                })
+    if len(found) != 1:
+        raise PayoutError(f"expected one unspent issuer token coin in the chain file, found {len(found)}")
+    return covenant, found[0]
+
+
 # --------------------------------------------------------------------------
 # Command line
 # --------------------------------------------------------------------------
@@ -584,6 +606,8 @@ def main(argv=None) -> int:
     init.add_argument("--covenant", required=True)
     init.add_argument("--reserve-json", required=True,
                       help='{"transaction_id","index","value","amount","script_public_key_version","script_public_key"}')
+    from_chain = sub.add_parser("init-from-chain", help="write the first state file from a run's chain.json")
+    from_chain.add_argument("--chain", required=True)
     sub.add_parser("show", help="print the state file")
     # The bridge calls it without a sub-command, with these flags:
     p.add_argument("--covenant")
@@ -595,6 +619,15 @@ def main(argv=None) -> int:
     if args.cmd == "init":
         cfg = load_config(args.config)
         init_state(cfg.state_file, cfg.network, args.covenant, json.loads(args.reserve_json))
+        print(f"state written to {cfg.state_file}")
+        return 0
+    if args.cmd == "init-from-chain":
+        cfg = load_config(args.config)
+        covenant, reserve = reserve_from_chain(json.loads(Path(args.chain).read_text()),
+                                               x_only_owner(cfg.issuer_address, cfg.network))
+        init_state(cfg.state_file, cfg.network, covenant, reserve)
+        print(f"reserve: {reserve['amount']} units at {reserve['transaction_id']}:{reserve['index']}")
+        print(f"covenant: {covenant}")
         print(f"state written to {cfg.state_file}")
         return 0
     if args.cmd == "show":

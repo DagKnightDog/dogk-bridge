@@ -277,6 +277,24 @@ class CheckResultTest(unittest.TestCase):
         self.assertTrue(tampered(lambda r: r["transaction"].update(payload="ff")))
 
 
+class ReserveFromChainTest(unittest.TestCase):
+    def test_the_unspent_issuer_coin_is_found(self):
+        def out(owner, amount, script):
+            return {"value": 5, "script_public_key_version": 0, "script_public_key": script,
+                    "state": {"contract": "KCC20", "owner": owner.hex(), "amount": amount}}
+        chain = {"covenant_id": COV, "steps": [
+            {"transaction_id": "a1" * 32, "inputs": [], "outputs": [out(ISSUER, SUPPLY, "s1")]},
+            {"transaction_id": "a2" * 32, "inputs": [{"transaction_id": "a1" * 32, "index": 0}],
+             "outputs": [out(HOLDER, 10, "s2"), out(ISSUER, SUPPLY - 10, "s3")]},
+        ]}
+        covenant, reserve = payout.reserve_from_chain(chain, ISSUER)
+        self.assertEqual(covenant, COV)
+        self.assertEqual((reserve["transaction_id"], reserve["index"], reserve["amount"]), ("a2" * 32, 1, SUPPLY - 10))
+        chain["steps"][1]["outputs"].append(out(ISSUER, 1, "s4"))
+        with self.assertRaises(payout.PayoutError):
+            payout.reserve_from_chain(chain, ISSUER)
+
+
 class AddressTest(unittest.TestCase):
     def test_real_addresses_round_trip(self):
         for a in ["kaspa:qr760ctc2ygmpart0lae90v9hwhzu0klf7dp9x4tgp78mvd89k4c2gsxlf5fj",
