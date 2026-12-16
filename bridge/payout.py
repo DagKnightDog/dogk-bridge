@@ -162,7 +162,7 @@ def init_state(path: Path, network: str, covenant_id: str, reserve: dict) -> dic
 
 
 def make_request(cfg: PayoutConfig, state: dict, payer: dict, recipient: bytes, amount: int,
-                 burn_txid: str, feerate: int, scheme: str = "schnorr") -> dict:
+                 burn_txid: str, feerate: int, scheme: str = "schnorr", sweep: list | None = None) -> dict:
     r = state["reserve"]
     return {
         "format": REQUEST_FORMAT,
@@ -174,6 +174,7 @@ def make_request(cfg: PayoutConfig, state: dict, payer: dict, recipient: bytes, 
         "covenant_id": state["covenant_id"],
         "reserve": {k: r[k] for k in ("transaction_id", "index", "value", "amount")},
         "payer": {k: payer[k] for k in ("transaction_id", "index", "value")},
+        "sweep": [{k: c[k] for k in ("transaction_id", "index", "value")} for c in (sweep or [])],
         "recipient": recipient.hex(),
         "recipient_scheme": scheme,
         "amount": amount,
@@ -216,8 +217,14 @@ def check_result(result: dict, request: dict, state: dict, issuer_x_only: bytes)
     for part in (after, holder, result.get("payer_after", {})):
         need(part.get("transaction_id") == txid, "outputs belong to the transaction")
     ins, outs = tx.get("inputs", []), tx.get("outputs", [])
-    need(len(ins) == 2 and len(outs) == 3, "two inputs, three outputs")
-    if len(ins) == 2 and len(outs) == 3:
+    sweep = request.get("sweep") or []
+    need(len(ins) == 2 + len(sweep) and len(outs) == 3, "reserve, payer and swept inputs; three outputs")
+    if len(ins) == 2 + len(sweep) and len(outs) == 3:
+        for n, c in enumerate(sweep, start=2):
+            need((ins[n]["transaction_id"], ins[n]["index"], ins[n]["spends"]["value"])
+                 == (c["transaction_id"], c["index"], c["value"]), f"input {n} is swept coin {n - 2}")
+            need(ins[n]["spends"]["covenant_id"] is None
+                 and ins[n]["spends"]["script_public_key"] == p2pk_script_hex(issuer_x_only), f"input {n} is the issuer's")
         need((ins[0]["transaction_id"], ins[0]["index"]) == (r["transaction_id"], r["index"]), "input 0 is the reserve")
         need((ins[1]["transaction_id"], ins[1]["index"]) == (request["payer"]["transaction_id"], request["payer"]["index"]),
              "input 1 is the payer")
@@ -242,21 +249,47 @@ def check_result(result: dict, request: dict, state: dict, issuer_x_only: bytes)
     return wrong
 
 
-def pick_payer(entries: list, issuer_script: str, need_sompi: int) -> dict | None:
-    """The plain issuer coin to pay with: the smallest one that covers the deposit and the fee cap."""
-    fitting = []
+MAX_SWEEP = 10
+
+
+def _plain_issuer_coins(entries: list, issuer_script: str) -> list:
+    coins = []
     for e in entries:
         u = e["utxoEntry"]
-        if u.get("covenantId") or u["amount"] < need_sompi or u.get("isCoinbase"):
+        if u.get("covenantId") or u.get("isCoinbase") or entry_script(e) != (0, issuer_script):
             continue
-        if entry_script(e) != (0, issuer_script):
-            continue
-        fitting.append(e)
-    if not fitting:
+        coins.append({"transaction_id": e["outpoint"]["transactionId"], "index": e["outpoint"]["index"],
+                      "value": u["amount"], "entry": e})
+    return sorted(coins, key=lambda c: (c["value"], c["transaction_id"], c["index"]))
+
+
+def pick_coins(entries: list, issuer_script: str, need_sompi: int) -> tuple[dict, list] | None:
+    """(payer, coins to sweep) that together cover `need_sompi`.
+
+    Holders' 0.5 KAS deposits arrive as small coins. Each payout sweeps up to MAX_SWEEP of them
+    into its change, so the deposits pay for the holders' new coins instead of piling up.
+    """
+    coins = _plain_issuer_coins(entries, issuer_script)
+    big = [c for c in coins if c["value"] >= need_sompi]
+    if big:
+        payer = big[0]
+        sweep = [c for c in coins if c["value"] < need_sompi][:MAX_SWEEP]
+        return payer, sweep
+    chosen = []
+    for c in reversed(coins):
+        chosen.append(c)
+        if sum(x["value"] for x in chosen) >= need_sompi:
+            break
+        if len(chosen) > MAX_SWEEP:
+            return None
+    if sum(x["value"] for x in chosen) < need_sompi:
         return None
-    e = min(fitting, key=lambda e: (e["utxoEntry"]["amount"], e["outpoint"]["transactionId"], e["outpoint"]["index"]))
-    return {"transaction_id": e["outpoint"]["transactionId"], "index": e["outpoint"]["index"],
-            "value": e["utxoEntry"]["amount"], "entry": e}
+    return chosen[0], chosen[1:]
+
+
+def pick_payer(entries: list, issuer_script: str, need_sompi: int) -> dict | None:
+    picked = pick_coins(entries, issuer_script, need_sompi)
+    return picked[0] if picked else None
 
 
 def entry_script(entry: dict) -> tuple:
@@ -463,9 +496,9 @@ async def settle_pending(cfg: PayoutConfig, node, state: dict) -> str | None:
         if reserve_entry is None:
             raise PayoutError("the reserve coin is spent but the pending payout's coin is not there; "
                               "check by hand before anything else", sent=True)
-        payer_entry = pending["payer_entry"]
+        entries = [reserve_entry] + pending.get("plain_entries", [pending.get("payer_entry")])
         try:
-            await node.submit(pending["transaction"], [reserve_entry, payer_entry])
+            await node.submit(pending["transaction"], entries)
         except NoAnswer as e:
             raise PayoutError(f"resubmitting the pending payout got no answer: {e}", sent=True) from None
         if await wait_for(node, after_addr, after, cfg.wait_seconds) is None:
@@ -511,12 +544,13 @@ async def pay(cfg: PayoutConfig, node, covenant: str, to: str, amount: int, burn
         raise PayoutError("the reserve coin on chain differs: " + ", ".join(wrong))
 
     issuer_script = p2pk_script_hex(issuer)
-    payer = pick_payer(await node.utxos(cfg.issuer_address), issuer_script, cfg.coin_value + cfg.fee_cap)
+    picked = pick_coins(await node.utxos(cfg.issuer_address), issuer_script, cfg.coin_value + cfg.fee_cap)
+    payer, sweep = picked if picked else (None, [])
     if payer is None:
         raise PayoutError(f"no plain coin of at least {cfg.coin_value + cfg.fee_cap} sompi at the issuer address")
     feerate = choose_feerate(await node.fee_estimate(), cfg.max_feerate)
 
-    request = make_request(cfg, state, payer, recipient, amount, burn_txid, feerate, scheme)
+    request = make_request(cfg, state, payer, recipient, amount, burn_txid, feerate, scheme, sweep)
     with tempfile.TemporaryDirectory(prefix="dogk-payout-", dir=cfg.state_file.parent) as work:
         result = run_builder(cfg, request, Path(work))
     wrong = check_result(result, request, state, issuer)
@@ -527,12 +561,12 @@ async def pay(cfg: PayoutConfig, node, covenant: str, to: str, amount: int, burn
     state["pending"] = {
         "burn_txid": burn_txid, "to": to, "amount": amount, "fee": result["fee"],
         "transaction": tx, "reserve_after": result["reserve_after"],
-        "payer_entry": payer["entry"], "signed_at": int(time.time()),
+        "plain_entries": [payer["entry"]] + [c["entry"] for c in sweep], "signed_at": int(time.time()),
     }
     save_state(cfg.state_file, state)
 
     try:
-        accepted, answer = await node.submit(tx, [reserve_entry, payer["entry"]])
+        accepted, answer = await node.submit(tx, [reserve_entry, payer["entry"]] + [c["entry"] for c in sweep])
     except NoAnswer as e:
         raise PayoutError(f"no answer to the submission: {e}", sent=True) from None
     if not accepted:

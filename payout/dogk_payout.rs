@@ -71,6 +71,8 @@ fn gate_for(network: &str) -> Option<(&'static str, GateParams)> {
 /// The least fee rate this builder accepts, in sompi per gram; the gate's own mempool floor
 /// is checked on top.
 const MIN_FEERATE: u64 = 100;
+/// The most plain coins swept into one payout besides the paying coin.
+const MAX_SWEEP: usize = 10;
 /// Rounds of the fee fixed point before the larger of the last two candidates is taken.
 const FEE_ROUNDS: usize = 6;
 /// No payout may pay more than this in fees, whatever the request says.
@@ -171,6 +173,8 @@ struct Request {
     reserve: CoinRef,
     reserve_amount: i64,
     payer: CoinRef,
+    /// More plain coins of the issuer swept into the change (holders' deposits).
+    sweep: Vec<CoinRef>,
     /// The holder's key: 32-byte x-only (Schnorr address) or 33-byte compressed (ECDSA address).
     recipient: Vec<u8>,
     /// OWNER_P2PK_SCHNORR (the key is the owner) or OWNER_P2PKH_ECDSA (BLAKE3 of the key is).
@@ -213,6 +217,15 @@ fn parse_request(text: &str) -> Result<Request, String> {
         reserve: CoinRef::parse(&doc["reserve"], "reserve")?,
         reserve_amount: tokens(&doc["reserve"]["amount"], "reserve.amount")?,
         payer: CoinRef::parse(&doc["payer"], "payer")?,
+        sweep: match doc["sweep"].as_array() {
+            None => Vec::new(),
+            Some(list) if list.len() <= MAX_SWEEP => list
+                .iter()
+                .enumerate()
+                .map(|(i, coin)| CoinRef::parse(coin, &format!("sweep[{i}]")))
+                .collect::<Result<_, _>>()?,
+            Some(_) => return Err(format!("more than {MAX_SWEEP} coins to sweep")),
+        },
         recipient: unhex(text_of("recipient")?).ok_or("recipient is not hex")?,
         recipient_scheme: match doc["recipient_scheme"].as_str().unwrap_or("schnorr") {
             "schnorr" => OWNER_P2PK_SCHNORR,
@@ -399,6 +412,12 @@ impl Payout<'_> {
             )
             .labelled("issuer coin that pays"),
         );
+        for coin in &request.sweep {
+            scenario.push_ordinary_input(
+                OrdinaryInput::new(self.issuer_script(), coin.value, coin.outpoint(), p2pk_signature(self.issuer))
+                    .labelled("issuer coin swept in"),
+            );
+        }
         for state in next {
             scenario.push_contract_output(ContractOutput::new(
                 state,
@@ -651,9 +670,12 @@ fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, Stri
     let family = &*harness.family;
     let covenant = payout.covenant();
     let next = payout.next_states(Shape::default());
-    assert_eq!(tx.inputs.len(), 2, "two inputs");
+    assert_eq!(tx.inputs.len(), 2 + request.sweep.len(), "reserve, payer and swept coins");
     assert_eq!(tx.inputs[0].previous_outpoint, request.reserve.outpoint());
     assert_eq!(tx.inputs[1].previous_outpoint, request.payer.outpoint());
+    for (i, coin) in request.sweep.iter().enumerate() {
+        assert_eq!(tx.inputs[2 + i].previous_outpoint, coin.outpoint());
+    }
     assert_eq!(tx.outputs.len(), 3, "three outputs");
     for (index, state) in next.iter().enumerate() {
         let output = &tx.outputs[index];
@@ -673,7 +695,7 @@ fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, Stri
     }
     assert!(tx.outputs[2].covenant.is_none());
     assert_eq!(tx.outputs[2].script_public_key, payout.issuer_script());
-    let total_in = request.reserve.value + request.payer.value;
+    let total_in = request.reserve.value + request.payer.value + request.sweep.iter().map(|c| c.value).sum::<u64>();
     let total_out: u64 = tx.outputs.iter().map(|output| output.value).sum();
     assert_eq!(total_in - total_out, fee, "the fee is what the inputs hold above the outputs");
     assert!(tx.payload.is_empty() && tx.gas == 0 && tx.lock_time == 0);
@@ -810,6 +832,7 @@ fn made_up_request(feerate: u64) -> Request {
             index: 2,
             value: 10 * SOMPI_PER_KAS,
         },
+        sweep: Vec::new(),
         recipient: keys::x_only(TEST_HOLDER).to_vec(),
         recipient_scheme: OWNER_P2PK_SCHNORR,
         amount: 1_234_500_000_000,
@@ -878,6 +901,22 @@ fn self_test_at(harness: &Harness, feerate: u64) {
     let paid = build(harness, &ecdsa, TEST_ISSUER).unwrap_or_else(|error| panic!("ECDSA payout: {error}"));
     assert_eq!(paid["recipient_scheme"], "ecdsa");
     println!("  payout to an ECDSA holder: fee {} sompi", paid["fee"]);
+    // Ten holders' 0.5 KAS deposits swept into one payout, with a payer coin too small alone.
+    let deposits: Vec<CoinRef> = (0..10u8)
+        .map(|i| CoinRef {
+            transaction_id: *blake3::hash(&[b'd', i]).as_bytes(),
+            index: 0,
+            value: SOMPI_PER_KAS / 2,
+        })
+        .collect();
+    let swept = Request {
+        payer: CoinRef { value: SOMPI_PER_KAS / 2, ..first.payer.clone() },
+        sweep: deposits,
+        ..first.clone()
+    };
+    let paid = build(harness, &swept, TEST_ISSUER).unwrap_or_else(|error| panic!("sweeping payout: {error}"));
+    assert_eq!(paid["transaction"]["inputs"].as_array().map(Vec::len), Some(12));
+    println!("  payout sweeping 10 deposits: fee {} sompi, change {}", paid["fee"], paid["payer_after"]["value"]);
     let bad_key = Request { recipient: vec![9; 33], ..ecdsa.clone() };
     assert!(build(harness, &bad_key, TEST_ISSUER).is_err());
     assert!(build(harness, &to_self, TEST_ISSUER).is_err());

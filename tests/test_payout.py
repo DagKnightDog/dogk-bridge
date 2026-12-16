@@ -36,7 +36,8 @@ def fake_result(request, state, fee=40_000):
     left = r["amount"] - request["amount"]
     after_script = f"r{left}"
     holder_script = f"h{request['recipient'][:6]}"
-    change = r["value"] + payer["value"] - 2 * cv - fee
+    sweep = request.get("sweep") or []
+    change = r["value"] + payer["value"] + sum(c["value"] for c in sweep) - 2 * cv - fee
     issuer_script = p2pk_script_hex(ISSUER)
     return {
         "format": payout.RESULT_FORMAT, "network": request["network"], "burn_txid": request["burn_txid"],
@@ -62,6 +63,11 @@ def fake_result(request, state, fee=40_000):
                  "sig_op_count": 0, "compute_budget": 1, "signature_script": "00",
                  "spends": {"value": payer["value"], "script_public_key_version": 0,
                             "script_public_key": issuer_script, "covenant_id": None}},
+            ] + [
+                {"transaction_id": c["transaction_id"], "index": c["index"], "sequence": 0, "sig_op_count": 0,
+                 "compute_budget": 1, "signature_script": "00",
+                 "spends": {"value": c["value"], "script_public_key_version": 0,
+                            "script_public_key": issuer_script, "covenant_id": None}} for c in sweep
             ],
             "outputs": [
                 {"value": cv, "script_public_key_version": 0, "script_public_key": holder_script,
@@ -168,6 +174,27 @@ class PayoutTest(unittest.TestCase):
         self.pay(42, "33" * 32, to=encode("kaspatest", 1, key))
         req = self.builds[-1]
         self.assertEqual((req["recipient"], req["recipient_scheme"]), (key.hex(), "ecdsa"))
+
+    def test_holders_deposits_are_swept_into_payouts(self):
+        for i in range(12):
+            dep = {"transaction_id": f"{i:02x}" * 32, "index": 0, "value": 50_000_000,
+                   "script_public_key": p2pk_script_hex(ISSUER)}
+            self.node.put(ISSUER_ADDR, node_entry(dep))
+        self.pay(500, "11" * 32)
+        self.assertEqual(len(self.builds[-1]["sweep"]), payout.MAX_SWEEP)
+        self.assertEqual(self.builds[-1]["payer"]["value"], 10 * 100_000_000)
+        left = [e for e in self.node.coins[ISSUER_ADDR] if e["utxoEntry"]["amount"] == 50_000_000]
+        self.assertEqual(len(left), 2)
+
+    def test_many_small_coins_can_pay_without_a_big_one(self):
+        self.node.coins[ISSUER_ADDR] = []
+        for i in range(4):
+            dep = {"transaction_id": f"{i:02x}" * 32, "index": 0, "value": 50_000_000,
+                   "script_public_key": p2pk_script_hex(ISSUER)}
+            self.node.put(ISSUER_ADDR, node_entry(dep))
+        self.pay(500, "11" * 32)
+        req = self.builds[-1]
+        self.assertEqual(1 + len(req["sweep"]), 3)
 
     def test_the_same_burn_is_never_paid_twice(self):
         t1 = self.pay(500, "11" * 32)
