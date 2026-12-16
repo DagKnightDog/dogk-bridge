@@ -77,8 +77,12 @@ KRC-20 token can be added as another `[[route]]` in the config.
       KasWare (payload form, d03efc49…5e12e) + 0.5 KAS deposit (588054a8…13b67);
       the bridge verified both and paid 100 DOGK (KCC-20) back automatically.
       KRC-20 DOGK does not exist on testnet, so the test route uses TFMVV
-- [ ] Run the bridge as an always-on service on testnet, and test attack cases
-      (burn without deposit, deposit from another address, repeated burn ids)
+- [x] Always-on service on testnet (systemd, 16 Dec 2026). Live attack tests:
+      a burn with no deposit was verified and held (969213e0…ea51); a 0.3 KAS
+      deposit (below the 0.5 minimum) did not release it; a 0.5 KAS deposit
+      did, and the service paid 50 DOGK by itself. Other cases (deposit from
+      another address, one deposit for two burns, repeated burn ids, forged
+      transfers) are covered by the unit tests
 - [ ] Swap page on dagknightdog.com (connect KasWare, burn full balance, receipt)
 - [ ] End-to-end testnet runs, including attack cases
 - [ ] Independent review of the minter setup and bridge code
