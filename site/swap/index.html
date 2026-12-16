@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swap KRC-20 DOGK to KCC-20 | DagKnight Dog</title>
+<meta name="description" content="Swap your KRC-20 DOGK for the same amount of KCC-20 DOGK, one for one, straight to your KasWare wallet.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04201f; --bg2: #032423; --card: #0a3331; --line: rgba(234,255,250,.10);
+    --text: #eafffa; --muted: #9cc7bf; --accent: #49eacb; --gold: #f6c453; --red: #ff8a7a;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Inter, system-ui, sans-serif; }
+  a { color: var(--accent); }
+  h1, h2, h3 { font-family: "Bricolage Grotesque", Inter, sans-serif; line-height: 1.1; margin: 0; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { border-bottom: 1px solid var(--line); background: var(--bg2); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  header nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  header nav a:hover { color: var(--text); }
+  .preview { background: var(--gold); color: #2a1d00; text-align: center; font-weight: 600; font-size: 14px; padding: 8px 16px; }
+  .hero { padding: 56px 0 28px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; }
+  .eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .hero h1 { font-size: 54px; margin: 12px 0 14px; }
+  .hero p { color: var(--muted); font-size: 18px; margin: 0; max-width: 560px; }
+  .pair { display: flex; align-items: center; gap: 14px; justify-content: center; }
+  .coin { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; text-align: center; min-width: 140px; }
+  .coin b { display: block; font: 800 26px "Bricolage Grotesque", sans-serif; }
+  .coin span { color: var(--muted); font-size: 13px; }
+  .arrow { color: var(--accent); font: 800 28px "Bricolage Grotesque", sans-serif; }
+  main { padding-bottom: 72px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px; margin-top: 18px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 6px; }
+  .stat { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat small { color: var(--muted); display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .stat b { font: 700 22px "Bricolage Grotesque", sans-serif; word-break: break-all; }
+  button { font: 600 16px Inter, sans-serif; border: 0; border-radius: 999px; padding: 14px 26px; cursor: pointer; }
+  .btn { background: var(--accent); color: #032423; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .addr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--muted); word-break: break-all; }
+  .note { color: var(--muted); font-size: 14px; }
+  .warn { background: rgba(246,196,83,.1); border: 1px solid rgba(246,196,83,.35); border-radius: 14px; padding: 14px 16px; color: #f8dc9a; font-size: 14px; }
+  .err { background: rgba(255,138,122,.1); border: 1px solid rgba(255,138,122,.4); border-radius: 14px; padding: 14px 16px; color: var(--red); font-size: 14px; margin-top: 14px; }
+  .steps { list-style: none; padding: 0; margin: 18px 0 0; }
+  .steps li { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .steps li:first-child { border-top: 0; }
+  .dot { flex: 0 0 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .done .dot { background: var(--accent); border-color: var(--accent); color: #032423; }
+  .active .dot { border-color: var(--accent); color: var(--accent); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(73,234,203,.15); } }
+  .steps b { display: block; }
+  .steps span { color: var(--muted); font-size: 14px; }
+  label.confirm { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-size: 15px; }
+  label.confirm input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th, td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+  .p-ok { background: rgba(73,234,203,.15); color: var(--accent); }
+  .p-wait { background: rgba(246,196,83,.15); color: var(--gold); }
+  .faq h3 { font-size: 18px; margin: 18px 0 6px; }
+  .faq p { color: var(--muted); margin: 0; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 26px 0; }
+  .hidden { display: none !important; }
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; padding-top: 36px; }
+    .hero h1 { font-size: 40px; }
+    .stats { grid-template-columns: 1fr; }
+    header nav a:not(.keep) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="previewBar" class="preview hidden">Testnet preview: this page swaps test tokens on Kaspa testnet-10. Mainnet DOGK swaps open mid-January 2027.</div>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/dogk-logo.jpg" alt="">DagKnight Dog</a>
+    <nav>
+      <a href="/#bridge">How it works</a>
+      <a href="/#tokenomics">Tokenomics</a>
+      <a class="keep" href="/">Home</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">KRC-20 → KCC-20 · one for one</div>
+      <h1>Swap your DOGK</h1>
+      <p>Burn your KRC-20 <span class="tk">DOGK</span> and receive the same amount of KCC-20 DOGK, Kaspa's new native token standard, straight to the same wallet.</p>
+    </div>
+    <div class="pair">
+      <div class="coin"><b>1 <span class="tk">DOGK</span></b><span>KRC-20 (today)</span></div>
+      <div class="arrow">→</div>
+      <div class="coin"><b>1 DOGK</b><span>KCC-20 (Kaspa L1)</span></div>
+    </div>
+  </section>
+
+  <main>
+    <!-- Connect -->
+    <section class="panel" id="connectPanel">
+      <div class="row">
+        <div>
+          <h2>Connect your wallet</h2>
+          <p class="note" style="margin:6px 0 0">Use KasWare in a desktop browser, with the wallet that holds your KRC-20 <span class="tk">DOGK</span>.</p>
+        </div>
+        <button class="btn" id="connectBtn">Connect KasWare</button>
+      </div>
+      <div id="noWallet" class="err hidden">KasWare was not found in this browser. Install it from <a href="https://www.kasware.xyz" target="_blank" rel="noopener">kasware.xyz</a>, then reload this page.</div>
+      <div id="connectErr" class="err hidden"></div>
+    </section>
+
+    <!-- Wallet -->
+    <section class="panel hidden" id="walletPanel">
+      <div class="row">
+        <div>
+          <h2>Your wallet</h2>
+          <div class="addr" id="addr"></div>
+        </div>
+        <button class="ghost" id="refreshBtn">Refresh</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>KRC-20 <span class="tk">DOGK</span> to swap</small><b id="krcBal">…</b></div>
+        <div class="stat"><small>KAS in wallet</small><b id="kasBal">…</b></div>
+        <div class="stat"><small>Swaps from this wallet</small><b id="swapCount">…</b></div>
+      </div>
+      <div id="walletErr" class="err hidden"></div>
+    </section>
+
+    <!-- Swap -->
+    <section class="panel hidden" id="swapPanel">
+      <h2>Swap</h2>
+      <p class="note">The swap moves your <b>whole</b> KRC-20 balance. Two KasWare pop-ups, both from this page:</p>
+      <ol class="steps" id="steps">
+        <li id="s1"><div class="dot">1</div><div><b>Burn your KRC-20 <span class="tk">DOGK</span></b><span>Your full balance, <span class="amtTxt">…</span>, goes to the burn address. Nobody holds a key for it, so these tokens are gone for good.</span></div></li>
+        <li id="s2"><div class="dot">2</div><div><b>Send the 0.5 KAS deposit</b><span>Pays for your new KCC-20 coin on Kaspa L1. It must come from this wallet, in one payment of at least 0.5 KAS.</span></div></li>
+        <li id="s3"><div class="dot">3</div><div><b>Receive KCC-20 DOGK</b><span>The bridge checks both on chain and sends <span class="amtTxt">…</span> KCC-20 DOGK to this wallet, usually within a few minutes.</span></div></li>
+      </ol>
+      <div class="warn hidden" id="closedMsg"></div>
+      <label class="confirm" id="confirmBox"><input type="checkbox" id="agree"> <span>I understand my entire KRC-20 <span class="tk">DOGK</span> balance will be burned permanently, and that I receive the same amount of KCC-20 DOGK in this wallet once the bridge has checked my burn and my 0.5 KAS deposit.</span></label>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn" id="swapBtn" disabled>Swap my DOGK</button>
+        <button class="btn hidden" id="depositBtn">Send the 0.5 KAS deposit</button>
+      </div>
+      <div id="swapErr" class="err hidden"></div>
+      <p class="note" id="swapNote" style="margin-top:14px"></p>
+    </section>
+
+    <!-- History -->
+    <section class="panel hidden" id="historyPanel">
+      <h2>Your swaps</h2>
+      <p class="note" style="margin:6px 0 0">Read from Kaspa: your burns and your deposits to the bridge.</p>
+      <table>
+        <thead><tr><th>When</th><th>Burned</th><th>Status</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+      <p class="note" style="margin-top:12px">KCC-20 DOGK shows in KasWare under <b>Tokens → KCC20</b>.</p>
+    </section>
+
+    <section class="panel faq">
+      <h2>Questions</h2>
+      <h3>Is the swap one for one?</h3>
+      <p>Yes. Every KRC-20 DOGK you burn becomes one KCC-20 DOGK, paid to the same wallet that burned it. The total KCC-20 supply is 2.27B, matching DOGK's max supply.</p>
+      <h3>Why the 0.5 KAS deposit?</h3>
+      <p>On Kaspa L1 every KCC-20 coin holds a small amount of KAS. Your deposit covers the coin your DOGK arrives in, so the swap costs the project nothing per holder and stays sustainable for the whole year.</p>
+      <h3>What if I close the page after burning?</h3>
+      <p>Nothing is lost. Come back, connect the same wallet, and this page shows the burn waiting for its deposit with a button to send it. The bridge pays as soon as the deposit arrives.</p>
+      <h3>How long is the swap open?</h3>
+      <p id="windowTxt">For one year from launch.</p>
+      <h3>Can I check the bridge?</h3>
+      <p>The bridge code is public at <a href="https://github.com/DagKnightDog/dogk-bridge" target="_blank" rel="noopener">github.com/DagKnightDog/dogk-bridge</a>. It pays a burn only after checking it on chain itself, and it can never pay more than was burned.</p>
+    </section>
+  </main>
+</div>
+
+<footer><div class="wrap">© DagKnight Dog · The first dog meme on Kaspa · <a href="/">dagknightdog.com</a></div></footer>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------------------------------
+  // Settings. ACTIVE picks the network; switch to "mainnet" at launch, once every mainnet
+  // value below is filled in.
+  // ---------------------------------------------------------------------------------------
+  const ACTIVE = "testnet";
+  const NETWORKS = {
+    testnet: {
+      wallet: "kaspa_testnet_10",
+      tick: "TFMVV",
+      burn: "kaspatest:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxugc0u3vk4",
+      bridge: "kaspatest:qrpmemymep628gslmdlrg8f5a3apufxenfeyc80reky7sln3zxt0jagj842pf",
+      kasplex: "https://tn10api.kasplex.org",
+      kaspa: "https://api-tn10.kaspa.org",
+      opens: 0, closes: Infinity,
+      preview: true,
+    },
+    mainnet: {
+      wallet: "kaspa_mainnet",
+      tick: "DOGK",
+      burn: "kaspa:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxuf7f87j83",
+      bridge: "",               // the fresh mainnet bridge wallet, filled in at launch
+      kasplex: "https://api.kasplex.org",
+      kaspa: "https://api.kaspa.org",
+      opens: 0, closes: 0,      // unix seconds, filled in at launch
+      preview: false,
+    },
+  };
+  const C = NETWORKS[ACTIVE];
+  const DEPOSIT = 50000000n;          // 0.5 KAS in sompi
+  const MIN_KAS = 80000000n;          // deposit plus room for network fees
+  const DEC = 8;
+
+  const $ = id => document.getElementById(id);
+  const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
+  const fmt = (units, dec = DEC) => {
+    const s = BigInt(units).toString().padStart(dec + 1, "0");
+    const whole = s.slice(0, -dec).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    const frac = s.slice(-dec).replace(/0+$/, "");
+    return frac ? `${whole}.${frac}` : whole;
+  };
+  const when = ms => new Date(Number(ms)).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const fail = (id, msg) => { $(id).textContent = msg; show(id, !!msg); };
+  const getJSON = async url => { const r = await fetch(url, { headers: { Accept: "application/json" } }); if (!r.ok) throw new Error(`${r.status} from ${new URL(url).host}`); return r.json(); };
+
+  let account = null, krc = 0n, kas = 0n, history = [], polling = null;
+
+  document.querySelectorAll(".tk").forEach(e => e.textContent = C.tick);
+  if (C.preview) show("previewBar");
+  if (C.closes && C.closes !== Infinity) $("windowTxt").textContent = `Until ${new Date(C.closes * 1000).toLocaleDateString(undefined, { dateStyle: "long" })}.`;
+  if (!window.kasware) { setTimeout(() => { if (!window.kasware) show("noWallet"); }, 800); }
+
+  function windowState() {
+    const now = Date.now() / 1000;
+    if (!C.bridge) return "The swap is not open yet.";
+    if (now < C.opens) return `The swap opens ${new Date(C.opens * 1000).toLocaleString()}.`;
+    if (now > C.closes) return "The swap window has closed.";
+    return "";
+  }
+
+  // ----------------------------------------------------------------------- wallet
+  async function connect() {
+    fail("connectErr", "");
+    if (!window.kasware) { show("noWallet"); return; }
+    try {
+      const accts = await window.kasware.requestAccounts();
+      const net = await window.kasware.getNetwork();
+      if (net !== C.wallet) {
+        fail("connectErr", `KasWare is on ${net}. Switch it to ${C.wallet === "kaspa_mainnet" ? "Mainnet" : "Testnet 10"} in KasWare's settings, then connect again.`);
+        return;
+      }
+      account = accts[0];
+      $("addr").textContent = account;
+      show("connectPanel", false); show("walletPanel"); show("swapPanel"); show("historyPanel");
+      window.kasware.on && window.kasware.on("accountsChanged", () => location.reload());
+      window.kasware.on && window.kasware.on("networkChanged", () => location.reload());
+      await refresh();
+    } catch (e) {
+      fail("connectErr", `Could not connect: ${e && (e.message || e)}`);
+    }
+  }
+
+  async function readKrc20() {
+    const d = await getJSON(`${C.kasplex}/v1/krc20/address/${account}/token/${C.tick}`);
+    const t = (d.result || [])[0];
+    return t ? BigInt(t.balance || "0") : 0n;
+  }
+
+  async function readKas() {
+    const b = await window.kasware.getBalance();
+    return BigInt(Math.round(Number(b.confirmed ?? b.total ?? 0)));
+  }
+
+  // Burns: this wallet's accepted transfers of the ticker to the burn address (Kasplex).
+  async function readBurns() {
+    const out = [];
+    let next = "";
+    for (let page = 0; page < 10; page++) {
+      const d = await getJSON(`${C.kasplex}/v1/krc20/oplist?tick=${C.tick}&address=${account}${next ? `&next=${next}` : ""}`);
+      for (const op of d.result || []) {
+        if (String(op.op).toLowerCase() === "transfer" && op.from === account && op.to === C.burn) {
+          out.push({ txid: op.hashRev, amount: BigInt(op.amt), time: Number(op.mtsAdd), accepted: op.opAccept === "1" && !op.opError, pending: op.opAccept === "0" || op.opAccept === "" });
+        }
+      }
+      next = d.next;
+      if (!next || !(d.result || []).length) break;
+    }
+    return out.sort((a, b) => a.time - b.time);
+  }
+
+  // Deposits: this wallet's accepted payments of at least 0.5 KAS to the bridge, all inputs its own.
+  async function readDeposits() {
+    const txs = await getJSON(`${C.kaspa}/addresses/${account}/full-transactions?limit=100&resolve_previous_outpoints=light`);
+    const out = [];
+    for (const tx of txs || []) {
+      if (!tx.is_accepted) continue;
+      const senders = new Set((tx.inputs || []).map(i => i.previous_outpoint_address));
+      if (senders.size !== 1 || !senders.has(account)) continue;
+      const paid = (tx.outputs || []).filter(o => o.script_public_key_address === C.bridge).reduce((s, o) => s + BigInt(o.amount), 0n);
+      if (paid >= DEPOSIT) out.push({ txid: tx.transaction_id, time: Number(tx.block_time) });
+    }
+    return out.sort((a, b) => a.time - b.time);
+  }
+
+  // Pair burns with deposits the way the bridge does: oldest first, one deposit per burn.
+  function pair(burns, deposits) {
+    const free = [...deposits];
+    return burns.map(b => {
+      if (!b.accepted) return { ...b, status: b.pending ? "checking" : "rejected" };
+      const d = free.shift();
+      return { ...b, status: d ? "paying" : "deposit" };
+    });
+  }
+
+  async function refresh() {
+    fail("walletErr", ""); fail("swapErr", "");
+    try {
+      [krc, kas] = await Promise.all([readKrc20(), readKas()]);
+      $("krcBal").textContent = fmt(krc);
+      $("kasBal").textContent = fmt(kas);
+      document.querySelectorAll(".amtTxt").forEach(e => e.textContent = `${fmt(krc)} ${C.tick}`);
+      let burns = [], deposits = [];
+      try { [burns, deposits] = await Promise.all([readBurns(), readDeposits()]); }
+      catch (e) { fail("walletErr", `Swap history could not be read right now (${e.message}). Your balances above are current.`); }
+      history = pair(burns, deposits);
+      renderHistory();
+      renderSwap();
+    } catch (e) {
+      fail("walletErr", `Could not read your balances: ${e.message}`);
+    }
+  }
+
+  function renderHistory() {
+    $("swapCount").textContent = String(history.filter(h => h.status !== "rejected").length);
+    const label = {
+      checking: '<span class="pill p-wait">Checking</span>',
+      deposit: '<span class="pill p-wait">Waiting for 0.5 KAS deposit</span>',
+      paying: '<span class="pill p-ok">Deposit received · paid by the bridge</span>',
+      rejected: '<span class="pill p-wait">Not accepted by Kasplex</span>',
+    };
+    $("historyBody").innerHTML = history.length
+      ? history.slice().reverse().map(h => `<tr><td>${when(h.time)}</td><td>${fmt(h.amount)} ${C.tick}</td><td>${label[h.status]}</td></tr>`).join("")
+      : `<tr><td colspan="3" class="note">No swaps from this wallet yet.</td></tr>`;
+  }
+
+  function setStep(n) {
+    ["s1", "s2", "s3"].forEach((id, i) => {
+      $(id).classList.toggle("done", i < n - 1);
+      $(id).classList.toggle("active", i === n - 1);
+    });
+  }
+
+  function renderSwap() {
+    const closed = windowState();
+    const waiting = history.find(h => h.status === "deposit");
+    $("closedMsg").textContent = closed;
+    show("closedMsg", !!closed);
+    show("depositBtn", !!waiting && !closed);
+    show("swapBtn", !waiting);
+    show("confirmBox", !waiting);
+    if (waiting) {
+      setStep(2);
+      $("swapNote").textContent = `Your burn of ${fmt(waiting.amount)} ${C.tick} is waiting for its 0.5 KAS deposit.`;
+      return;
+    }
+    setStep(0);
+    let why = "";
+    if (closed) why = closed;
+    else if (krc === 0n) why = `This wallet has no KRC-20 ${C.tick} to swap.`;
+    else if (kas < MIN_KAS) why = `You need at least ${fmt(MIN_KAS)} KAS in this wallet: 0.5 KAS for the deposit plus network fees.`;
+    $("swapNote").textContent = why;
+    $("swapBtn").disabled = !!why || !$("agree").checked;
+  }
+
+  // ------------------------------------------------------------------------- swap
+  async function swap() {
+    fail("swapErr", "");
+    $("swapBtn").disabled = true;
+    try {
+      krc = await readKrc20();
+      if (krc === 0n) throw new Error(`No KRC-20 ${C.tick} left to swap.`);
+      setStep(1);
+      $("swapNote").textContent = "Approve the burn in KasWare…";
+      const op = JSON.stringify({ p: "krc-20", op: "transfer", tick: C.tick, amt: krc.toString(), to: C.burn });
+      const res = await window.kasware.signKRC20Transaction(op, 4, C.burn);
+      const burnId = (typeof res === "string" ? JSON.parse(res) : res).revealId;
+      $("swapNote").textContent = `Burn sent (${burnId.slice(0, 10)}…). Now approve the 0.5 KAS deposit in KasWare…`;
+      setStep(2);
+      await deposit(true);
+    } catch (e) {
+      fail("swapErr", `Swap stopped: ${e && (e.message || e)}. Nothing is lost: if your burn went through, this page shows it with a button to send the deposit.`);
+      await refresh();
+    }
+  }
+
+  async function deposit(inline = false) {
+    fail("swapErr", "");
+    try {
+      if (!inline) { $("swapNote").textContent = "Approve the 0.5 KAS deposit in KasWare…"; setStep(2); }
+      await window.kasware.sendKaspa(C.bridge, Number(DEPOSIT));
+      setStep(3);
+      $("swapNote").textContent = "Done on your side. The bridge waits about two minutes for both to settle, then pays your KCC-20 DOGK. This page updates by itself.";
+      show("depositBtn", false); show("swapBtn", false); show("confirmBox", false);
+      startPolling();
+    } catch (e) {
+      fail("swapErr", `Deposit not sent: ${e && (e.message || e)}. Your burn is safe; send the deposit whenever you are ready.`);
+      await refresh();
+    }
+  }
+
+  function startPolling() {
+    clearInterval(polling);
+    let rounds = 0;
+    polling = setInterval(async () => {
+      rounds++;
+      await refresh();
+      setStep(3);
+      if (rounds >= 30) clearInterval(polling);
+    }, 20000);
+  }
+
+  $("connectBtn").addEventListener("click", connect);
+  $("refreshBtn").addEventListener("click", refresh);
+  $("agree").addEventListener("change", renderSwap);
+  $("swapBtn").addEventListener("click", swap);
+  $("depositBtn").addEventListener("click", () => deposit(false));
+})();
+</script>
+</body>
+</html>
