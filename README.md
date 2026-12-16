@@ -50,7 +50,9 @@ KRC-20 token can be added as another `[[route]]` in the config.
       /root/venv holds today) and connect it to the running bridge service
 - [ ] Token name, ticker, decimals and logo on chain (KCC-23): a version-1
       "preparation" transaction whose payload is 0x00 + JSON
-      {"name", "symbol": "DOGK", "decimals": 8, "image", "image_hash"}; the
+      {"name", "symbol": "DOGK", "decimals": 8, "image", "image_hash"}
+      (assets/dogk-metadata.json; logo at https://dagknightdog.com/dogk-logo.jpg,
+      which must never move or change); the
       genesis spends its output, so the details are tied to the token ID for
       good. The 21 Nov test token has none, which is why KasWare shows a random
       name and raw base units. Needs a fresh testnet genesis to rehearse
