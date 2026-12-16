@@ -37,6 +37,7 @@ use kcc20_family::shapes::{SOMPI_PER_KAS, pay_to_public_key_script};
 use kcc20_family::{
     ContractOutput, Kcc20State, LateBytes, OrdinaryInput, PlainOutput, Scenario, State, keys, raw,
 };
+use node_gate::GateParams;
 use node_gate::verdict::Commitment;
 use secp256k1::{Keypair, SECP256K1, SecretKey};
 use serde_json::{Value, json};
@@ -47,8 +48,15 @@ const KEY_ENV: &str = "DOGK_ISSUER_KEY_FILE";
 const REQUEST_FORMAT: &str = "dogk-genesis-request/1";
 const RESULT_FORMAT: &str = "dogk-genesis/1";
 const NETWORK: &str = "testnet-10";
-const GATE_NETWORK: &str = "kaspa-testnet-10";
-const MIN_FEERATE: u64 = 100;
+const MIN_FEERATE: u64 = 1;
+
+fn gate_for(network: &str) -> Option<(&'static str, GateParams)> {
+    match network {
+        "testnet-10" => Some(("kaspa-testnet-10", GateParams::testnet10())),
+        "mainnet" => Some(("kaspa-mainnet", GateParams::mainnet())),
+        _ => None,
+    }
+}
 const FEE_ROUNDS: usize = 6;
 const HARD_FEE_CAP: u64 = 2 * SOMPI_PER_KAS;
 /// The codec byte of a KCC-23 payload: plain UTF-8 JSON follows.
@@ -439,12 +447,11 @@ fn checked_entry(judged: &Judged, name: &str) -> Value {
 // ---------------------------------------------------------------------------------------
 
 fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, String> {
-    if request.network != NETWORK {
-        return Err(format!("the request is for `{}`; this builder is for `{NETWORK}` only", request.network));
-    }
+    let (expected, _) = gate_for(&request.network)
+        .ok_or_else(|| format!("unknown network `{}`", request.network))?;
     let gate = harness.node.params.network_name();
-    if gate != GATE_NETWORK {
-        return Err(format!("the node rules are those of `{gate}`, not `{GATE_NETWORK}`"));
+    if gate != expected {
+        return Err(format!("the node rules are those of `{gate}`, not `{expected}`"));
     }
     if request.feerate < MIN_FEERATE {
         return Err(format!("the fee rate {} is below {MIN_FEERATE}", request.feerate));
@@ -535,7 +542,7 @@ fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, Stri
     let genesis_id = tx.id().to_string();
     Ok(json!({
         "format": RESULT_FORMAT,
-        "network": NETWORK,
+        "network": request.network,
         "issuer": hex(&owner),
         "metadata": request.metadata,
         "covenant_id": covenant.to_string(),
@@ -572,7 +579,8 @@ fn real_run(input: &Path) -> Result<PathBuf, String> {
     )?;
     keys::register_key(ISSUER, key);
     assert_eq!(keys::x_only(ISSUER), x_only_of(&key));
-    let harness = Harness::pinned();
+    let (_, gate) = gate_for(&request.network).ok_or_else(|| format!("unknown network `{}`", request.network))?;
+    let harness = Harness::pinned().with_node(gate);
     let result = build(&harness, &request, ISSUER)?;
     let again = build(&harness, &request, ISSUER)?;
     assert_eq!(result, again, "two builds give the same transactions");
@@ -644,7 +652,12 @@ fn self_test() {
         assert!(build(&harness, &request, TEST_ISSUER).is_err(), "bad metadata {bad} is refused");
     }
     let mainnet = Request { network: "mainnet".to_string(), ..made_up_request(100) };
-    assert!(build(&harness, &mainnet, TEST_ISSUER).is_err());
+    assert!(build(&harness, &mainnet, TEST_ISSUER).is_err(), "mainnet request on testnet rules");
+    // The mainnet genesis itself: the exact KRC-20 DOGK supply, judged by mainnet rules.
+    let rules = Harness::pinned().with_node(GateParams::mainnet());
+    let real = Request { network: "mainnet".to_string(), feerate: 1, supply: 226_691_327_126_720_000, ..made_up_request(1) };
+    let result = build(&rules, &real, TEST_ISSUER).unwrap_or_else(|error| panic!("mainnet genesis: {error}"));
+    println!("  mainnet genesis at fee rate 1: fees {}, reserve {}", result["fees"], result["reserve"]["amount"]);
 }
 
 #[test]

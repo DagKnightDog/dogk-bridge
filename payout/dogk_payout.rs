@@ -40,10 +40,12 @@ use kaspa_consensus_core::tx::{
     TransactionOutpoint, TransactionOutput,
 };
 use kcc20_family::shapes::{SOMPI_PER_KAS, pay_to_public_key_script};
+use kcc20_family::states::{OWNER_P2PK_SCHNORR, OWNER_P2PKH_ECDSA};
 use kcc20_family::{
     Arg, Call, ContractInput, ContractOutput, Entry, EntryRole, Kcc20State, LateBytes,
     OrdinaryInput, PlainOutput, Scenario, State, keys, raw, witness,
 };
+use node_gate::GateParams;
 use node_gate::verdict::Commitment;
 use secp256k1::{Keypair, SECP256K1, SecretKey};
 use serde_json::{Value, json};
@@ -56,10 +58,19 @@ const REQUEST_FORMAT: &str = "dogk-payout-request/1";
 const RESULT_FORMAT: &str = "dogk-payout/1";
 
 const NETWORK: &str = "testnet-10";
-const GATE_NETWORK: &str = "kaspa-testnet-10";
 
-/// The least fee rate a default node relays for, in sompi per gram.
-const MIN_FEERATE: u64 = 100;
+/// The node rules a network is judged by: (request network, gate network name, gate).
+fn gate_for(network: &str) -> Option<(&'static str, GateParams)> {
+    match network {
+        "testnet-10" => Some(("kaspa-testnet-10", GateParams::testnet10())),
+        "mainnet" => Some(("kaspa-mainnet", GateParams::mainnet())),
+        _ => None,
+    }
+}
+
+/// The least fee rate this builder accepts, in sompi per gram; the gate's own mempool floor
+/// is checked on top.
+const MIN_FEERATE: u64 = 1;
 /// Rounds of the fee fixed point before the larger of the last two candidates is taken.
 const FEE_ROUNDS: usize = 6;
 /// No payout may pay more than this in fees, whatever the request says.
@@ -160,7 +171,10 @@ struct Request {
     reserve: CoinRef,
     reserve_amount: i64,
     payer: CoinRef,
-    recipient: [u8; 32],
+    /// The holder's key: 32-byte x-only (Schnorr address) or 33-byte compressed (ECDSA address).
+    recipient: Vec<u8>,
+    /// OWNER_P2PK_SCHNORR (the key is the owner) or OWNER_P2PKH_ECDSA (BLAKE3 of the key is).
+    recipient_scheme: u8,
     amount: i64,
 }
 
@@ -199,7 +213,12 @@ fn parse_request(text: &str) -> Result<Request, String> {
         reserve: CoinRef::parse(&doc["reserve"], "reserve")?,
         reserve_amount: tokens(&doc["reserve"]["amount"], "reserve.amount")?,
         payer: CoinRef::parse(&doc["payer"], "payer")?,
-        recipient: hex32(text_of("recipient")?, "recipient")?,
+        recipient: unhex(text_of("recipient")?).ok_or("recipient is not hex")?,
+        recipient_scheme: match doc["recipient_scheme"].as_str().unwrap_or("schnorr") {
+            "schnorr" => OWNER_P2PK_SCHNORR,
+            "ecdsa" => OWNER_P2PKH_ECDSA,
+            other => return Err(format!("unknown recipient_scheme `{other}`")),
+        },
         amount: tokens(&doc["amount"], "amount")?,
     })
 }
@@ -322,6 +341,18 @@ impl Payout<'_> {
         Kcc20State::new(keys::x_only(self.issuer), self.request.reserve_amount)
     }
 
+    /// The holder's token coin: owned by the x-only key, or by BLAKE3 of the compressed key.
+    fn holder_state(&self) -> Kcc20State {
+        let request = self.request;
+        if request.recipient_scheme == OWNER_P2PKH_ECDSA {
+            let owner = witness::public_key_hash(&request.recipient);
+            Kcc20State::new(owner, request.amount).with_owner(OWNER_P2PKH_ECDSA, owner)
+        } else {
+            let owner = <[u8; 32]>::try_from(request.recipient.as_slice()).expect("checked in build");
+            Kcc20State::new(owner, request.amount)
+        }
+    }
+
     fn next_states(&self, shape: Shape) -> Vec<Kcc20State> {
         let request = self.request;
         let left = if shape.inflate {
@@ -329,10 +360,7 @@ impl Payout<'_> {
         } else {
             request.reserve_amount - request.amount
         };
-        vec![
-            Kcc20State::new(request.recipient, request.amount),
-            Kcc20State::new(keys::x_only(self.issuer), left),
-        ]
+        vec![self.holder_state(), Kcc20State::new(keys::x_only(self.issuer), left)]
     }
 
     fn issuer_script(&self) -> ScriptPublicKey {
@@ -568,12 +596,16 @@ fn rebuilt_from_the_entry(entry: &Value) -> Transaction {
 /// Checks the request, builds the payout twice (it must come out the same) and returns the
 /// result document. Nothing is written.
 fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, String> {
-    if request.network != NETWORK {
-        return Err(format!("the request is for `{}`; this builder is for `{NETWORK}` only", request.network));
-    }
+    let (expected, _) = gate_for(&request.network)
+        .ok_or_else(|| format!("unknown network `{}`", request.network))?;
     let gate_network = harness.node.params.network_name();
-    if gate_network != GATE_NETWORK {
-        return Err(format!("the node rules are those of `{gate_network}`, not `{GATE_NETWORK}`"));
+    if gate_network != expected {
+        return Err(format!("the node rules are those of `{gate_network}`, not `{expected}`"));
+    }
+    match request.recipient_scheme {
+        OWNER_P2PK_SCHNORR if request.recipient.len() == 32 => {}
+        OWNER_P2PKH_ECDSA if request.recipient.len() == 33 && matches!(request.recipient[0], 2 | 3) => {}
+        _ => return Err("the recipient key does not fit its scheme".to_string()),
     }
     if request.feerate < MIN_FEERATE {
         return Err(format!("the fee rate {} is below {MIN_FEERATE}", request.feerate));
@@ -591,7 +623,7 @@ fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, Stri
         ));
     }
     let issuer_key = keys::x_only(issuer);
-    if request.recipient == issuer_key {
+    if request.recipient.as_slice() == issuer_key.as_slice() {
         return Err("the recipient is the issuer key itself".to_string());
     }
     let fee_cap = request.fee_cap.min(HARD_FEE_CAP);
@@ -665,11 +697,12 @@ fn build(harness: &Harness, request: &Request, issuer: u8) -> Result<Value, Stri
     let id_text = id.to_string();
     Ok(json!({
         "format": RESULT_FORMAT,
-        "network": NETWORK,
+        "network": request.network,
         "burn_txid": request.burn_txid,
         "covenant_id": covenant.to_string(),
         "issuer": hex(&issuer_key),
         "recipient": hex(&request.recipient),
+        "recipient_scheme": if request.recipient_scheme == OWNER_P2PKH_ECDSA { "ecdsa" } else { "schnorr" },
         "amount": request.amount,
         "fee": fee,
         "reserve_before": {
@@ -732,7 +765,8 @@ fn real_run(input: &Path) -> Result<PathBuf, String> {
     let secret = load_key(&key_path)?;
     keys::register_key(ISSUER, secret);
     assert_eq!(keys::x_only(ISSUER), x_only_of(&secret));
-    let harness = Harness::pinned();
+    let (_, gate) = gate_for(&request.network).ok_or_else(|| format!("unknown network `{}`", request.network))?;
+    let harness = Harness::pinned().with_node(gate);
     let result = build(&harness, &request, ISSUER)?;
     write_new(&output, &(serde_json::to_string_pretty(&result).expect("json") + "\n"))?;
     println!(
@@ -776,7 +810,8 @@ fn made_up_request(feerate: u64) -> Request {
             index: 2,
             value: 10 * SOMPI_PER_KAS,
         },
-        recipient: keys::x_only(TEST_HOLDER),
+        recipient: keys::x_only(TEST_HOLDER).to_vec(),
+        recipient_scheme: OWNER_P2PK_SCHNORR,
         amount: 1_234_500_000_000,
     }
 }
@@ -833,7 +868,18 @@ fn self_test_at(harness: &Harness, feerate: u64) {
     // Requests the builder refuses before it builds anything.
     let too_much = Request { amount: SUPPLY + 1, ..first.clone() };
     assert!(build(harness, &too_much, TEST_ISSUER).is_err());
-    let to_self = Request { recipient: keys::x_only(TEST_ISSUER), ..first.clone() };
+    let to_self = Request { recipient: keys::x_only(TEST_ISSUER).to_vec(), ..first.clone() };
+    // A holder with an ECDSA address: the coin is owned by BLAKE3 of the compressed key.
+    let ecdsa = Request {
+        recipient: keys::compressed(TEST_HOLDER).to_vec(),
+        recipient_scheme: OWNER_P2PKH_ECDSA,
+        ..first.clone()
+    };
+    let paid = build(harness, &ecdsa, TEST_ISSUER).unwrap_or_else(|error| panic!("ECDSA payout: {error}"));
+    assert_eq!(paid["recipient_scheme"], "ecdsa");
+    println!("  payout to an ECDSA holder: fee {} sompi", paid["fee"]);
+    let bad_key = Request { recipient: vec![9; 33], ..ecdsa.clone() };
+    assert!(build(harness, &bad_key, TEST_ISSUER).is_err());
     assert!(build(harness, &to_self, TEST_ISSUER).is_err());
     let mainnet = Request { network: "mainnet".to_string(), ..first.clone() };
     assert!(build(harness, &mainnet, TEST_ISSUER).is_err());
@@ -860,6 +906,13 @@ fn self_test() {
     let harness = Harness::pinned();
     self_test_at(&harness, 100);
     self_test_at(&harness, 955);
+    // The same payout judged by mainnet rules, at a mainnet fee rate.
+    let mainnet = Harness::pinned().with_node(GateParams::mainnet());
+    let request = Request { network: "mainnet".to_string(), feerate: 1, ..made_up_request(1) };
+    let result = build(&mainnet, &request, TEST_ISSUER).unwrap_or_else(|error| panic!("mainnet payout: {error}"));
+    println!("  mainnet payout at fee rate 1: fee {} sompi", result["fee"]);
+    let wrong = Request { network: "testnet-10".to_string(), ..request };
+    assert!(build(&mainnet, &wrong, TEST_ISSUER).is_err(), "testnet request on mainnet rules");
 }
 
 #[test]
