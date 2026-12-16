@@ -1,0 +1,99 @@
+# Checks of the DOGK bridge, run on machines hosted by GitHub.
+#
+# - bridge: the Python service's tests (standard library only).
+# - payout: the payout builder (payout/dogk_payout.rs) compiled inside the KCC-20 reference
+#   study at the revision the 21 November testnet run used, and its self-test run: two
+#   payouts in a row and two forbidden moves, all judged by the node rules of testnet-10.
+#   Made-up keys only; nothing is sent to any network.
+name: checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  STUDY_REPO: https://github.com/0xlegacydag/kaspa-kcc20-reference-study
+  STUDY_REV: 4d111ff
+  REFERENCE_REPO: https://github.com/argent-lang/kcc20-reference
+  REFERENCE_REV: c8a087117735a1f87c5c6d115fcddeaf2562c784
+
+jobs:
+  bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests of the bridge service
+        run: python -m unittest discover -s tests -v
+
+  payout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bridge
+          persist-credentials: false
+
+      - name: The reference study and the KCC-20 reference, at the pinned revisions
+        run: |
+          git clone "$STUDY_REPO" study
+          git -C study checkout "$STUDY_REV"
+          git clone -c core.autocrlf=false "$REFERENCE_REPO" study/kcc20-reference
+          git -C study/kcc20-reference checkout "$REFERENCE_REV"
+          cp bridge/payout/dogk_payout.rs study/engine/crates/checks/tests/dogk_payout.rs
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            study/engine/target
+          key: payout-${{ env.STUDY_REV }}-${{ hashFiles('study/engine/Cargo.lock') }}
+          restore-keys: payout-${{ env.STUDY_REV }}-
+
+      - name: The Rust toolchain the study names
+        working-directory: study/engine
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version
+
+      - name: Build and self-test the payout builder
+        working-directory: study/engine
+        run: |
+          set -o pipefail
+          cargo test --locked -p checks --test dogk_payout -- --nocapture --test-threads=1 2>&1 | tee ../../payout.log
+
+      # Public annotations carry the compiler's or the test's own words, so the result can be
+      # read without signing in to GitHub.
+      - name: Errors as annotations
+        if: failure()
+        run: |
+          [ -f payout.log ] || exit 0
+          grep -nE '^(error|warning: unused)|panicked at|^thread|assert' payout.log | head -40 > short.log || true
+          tail -n 60 payout.log >> short.log
+          body=$(sed -e 's/%/%25/g' short.log | awk '{printf "%s%%0A", $0}')
+          echo "::error title=payout build or self-test failed::${body}"
+
+      - name: Self-test output
+        if: success()
+        run: |
+          grep -E 'self-test|payout [12]|refused' payout.log > short.log || true
+          body=$(sed -e 's/%/%25/g' short.log | awk '{printf "%s%%0A", $0}')
+          echo "::notice title=payout self-test passed::${body}"
