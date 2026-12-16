@@ -83,8 +83,12 @@ KRC-20 token can be added as another `[[route]]` in the config.
       did, and the service paid 50 DOGK by itself. Other cases (deposit from
       another address, one deposit for two burns, repeated burn ids, forged
       transfers) are covered by the unit tests
-- [ ] Swap page on dagknightdog.com (connect KasWare, burn full balance, receipt)
-- [ ] End-to-end testnet runs, including attack cases
+- [x] Swap page at dagknightdog.com/swap/ (site/swap/index.html), testnet preview,
+      noindex. Connect KasWare, burn the full KRC-20 balance, send the 0.5 KAS
+      deposit, then progress; resumes a burn that is waiting for its deposit.
+      Full swap through the page on 16 Dec 2026: 850 TFMVV burned, 850 DOGK
+      paid by the service. At launch: set ACTIVE = "mainnet" and fill in the
+      mainnet bridge address and swap dates
 - [ ] Independent review of the minter setup and bridge code
 - [ ] Mainnet deploy from the fresh DOGK-only wallet
 
