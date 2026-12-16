@@ -1,0 +1,14 @@
+# Copy to /etc/dogk-bridge/payout.toml. Holds NO key, only the path to it.
+[payout]
+network = "testnet-10"
+# The compiled payout builder; deploy/install.sh builds it from payout/dogk_payout.rs
+# inside the reference study checkout of the 21 Nov run.
+builder = "/opt/dogk-bridge/payout/dogk-payout-builder"
+key_file = "/var/lib/dogk-bridge/issuer.key"      # 64 hex, chmod 600, owned by dogk-bridge
+state_file = "/var/lib/dogk-bridge/reserve.json"   # created once with: python3 -m bridge.payout --config ... init
+issuer_address = "kaspatest:REPLACE-WITH-ISSUER-ADDRESS"
+coin_value = 50000000      # sompi in each KCC-20 coin (0.5 KAS deposit per holder)
+max_feerate = 1000         # sompi per gram; the node's priority estimate is used up to this
+fee_cap = 100000000        # 1 KAS: no single payout may pay more in fees
+build_timeout = 300
+wait_seconds = 120

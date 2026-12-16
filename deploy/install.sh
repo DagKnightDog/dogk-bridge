@@ -10,7 +10,29 @@ install -d -o dogk-bridge -g dogk-bridge -m 700 /var/lib/dogk-bridge
 install -d -m 755 /etc/dogk-bridge /opt/dogk-bridge
 
 rm -rf /opt/dogk-bridge/bridge /opt/dogk-bridge/deploy
-cp -a "$REPO_DIR/bridge" "$REPO_DIR/deploy" "$REPO_DIR/config.example.toml" "$REPO_DIR/README.md" /opt/dogk-bridge/
+rm -rf /opt/dogk-bridge/payout
+cp -a "$REPO_DIR/bridge" "$REPO_DIR/deploy" "$REPO_DIR/payout" "$REPO_DIR/config.example.toml" "$REPO_DIR/README.md" /opt/dogk-bridge/
+
+# The payout builder runs inside the reference study checkout from the 21 Nov run.
+STUDY=/opt/dogk/kaspa-kcc20-reference-study
+if [ -d "$STUDY/engine/crates/checks/tests" ]; then
+  cp "$REPO_DIR/payout/dogk_payout.rs" "$STUDY/engine/crates/checks/tests/dogk_payout.rs"
+  echo "Building and self-testing the payout builder (first time takes a few minutes)..."
+  ( cd "$STUDY/engine" && cargo test --locked -p checks --test dogk_payout -- --nocapture --test-threads=1 2>&1 | tail -n 12 )
+  BIN=$(cd "$STUDY/engine" && cargo test --locked -p checks --test dogk_payout --no-run --message-format=json 2>/dev/null \
+        | python3 -c "import json,sys
+for l in sys.stdin:
+    m=json.loads(l)
+    if m.get('reason')=='compiler-artifact' and m.get('executable') and m['target']['name']=='dogk_payout': print(m['executable'])" | tail -n 1)
+  install -m 755 "$BIN" /opt/dogk-bridge/payout/dogk-payout-builder
+  echo "Payout builder installed at /opt/dogk-bridge/payout/dogk-payout-builder"
+else
+  echo "NOTE: $STUDY not found; the payout builder was not installed."
+fi
+if [ ! -f /etc/dogk-bridge/payout.toml ]; then
+  cp "$REPO_DIR/payout/payout.example.toml" /etc/dogk-bridge/payout.toml
+  echo "Created /etc/dogk-bridge/payout.toml: fill it in."
+fi
 
 if [ ! -f /etc/dogk-bridge/config.toml ]; then
   cp /opt/dogk-bridge/config.example.toml /etc/dogk-bridge/config.toml

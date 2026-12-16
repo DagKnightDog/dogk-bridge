@@ -120,7 +120,7 @@ class PayoutTest(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         d = Path(self.dir.name)
         self.cfg = payout.PayoutConfig(
-            network="testnet-10", engine_dir=d, key_file=d / "k", state_file=d / "reserve.json",
+            network="testnet-10", builder=d / "b", key_file=d / "k", state_file=d / "reserve.json",
             issuer_address=ISSUER_ADDR, coin_value=50_000_000, max_feerate=1000, fee_cap=100_000_000,
             wait_seconds=0)
         payout.init_state(self.cfg.state_file, "testnet-10", COV, reserve_coin())

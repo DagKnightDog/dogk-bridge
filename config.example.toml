@@ -6,9 +6,9 @@ network = "testnet-10"                       # "mainnet" when going live
 db_path = "/var/lib/dogk-bridge/bridge.sqlite"
 poll_seconds = 20
 confirm_seconds = 120                        # wait 2 min after a burn before minting
-# The proven KCC-20 minter from the 21 Nov testnet run, wrapped to follow
-# the contract in bridge/minter.py. Runs as the dogk-bridge user.
-mint_command = ["/opt/dogk-bridge/minter/mint"]
+# Pays each burn out of the KCC-20 bridge reserve (bridge/payout.py, which runs
+# the compiled builder from payout/dogk_payout.rs). Runs as the dogk-bridge user.
+mint_command = ["/usr/bin/python3", "-m", "bridge.payout", "--config", "/etc/dogk-bridge/payout.toml"]
 alert_webhook = ""                           # optional: Telegram/Discord webhook URL
 
 # Two independent indexers are required. A burn only counts if both agree.

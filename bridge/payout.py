@@ -17,7 +17,7 @@ How one payout goes:
     signed transaction is submitted again; it is the only transaction that can
     spend that reserve coin, so this can never pay twice.
  3. Read the reserve coin and a plain issuer coin (fees and deposit) from a node.
- 4. Have the Rust builder (payout/dogk_payout.rs) build, sign and judge the
+ 4. Have the Rust builder (payout/dogk_payout.rs, compiled) build, sign and judge the
     transaction by the node rules. The issuer key is only read by the builder.
  5. Check the builder's result again here, against the request and the node's
     own UTXO entries.
@@ -76,7 +76,7 @@ class NoAnswer(Exception):
 @dataclass(frozen=True)
 class PayoutConfig:
     network: str
-    engine_dir: Path          # kaspa-kcc20-reference-study/engine with dogk_payout.rs in tests/
+    builder: Path             # the compiled payout builder (deploy/install.sh makes it)
     key_file: Path            # issuer key, 64 hex; readable only by the bridge user
     state_file: Path
     issuer_address: str
@@ -85,14 +85,13 @@ class PayoutConfig:
     fee_cap: int
     build_timeout: int = 900
     wait_seconds: int = 120
-    cargo: str = "cargo"
 
 
 def load_config(path: str | Path) -> PayoutConfig:
     raw = tomllib.loads(Path(path).read_text())["payout"]
     cfg = PayoutConfig(
         network=raw["network"],
-        engine_dir=Path(raw["engine_dir"]),
+        builder=Path(raw["builder"]),
         key_file=Path(raw["key_file"]),
         state_file=Path(raw["state_file"]),
         issuer_address=raw["issuer_address"],
@@ -101,7 +100,6 @@ def load_config(path: str | Path) -> PayoutConfig:
         fee_cap=int(raw.get("fee_cap", 100_000_000)),
         build_timeout=int(raw.get("build_timeout", 900)),
         wait_seconds=int(raw.get("wait_seconds", 120)),
-        cargo=raw.get("cargo", "cargo"),
     )
     if cfg.network not in PREFIXES:
         raise PayoutError(f"unknown network {cfg.network!r}")
@@ -308,10 +306,9 @@ def run_builder(cfg: PayoutConfig, request: dict, workdir: Path) -> dict:
         "DOGK_PAYOUT_OUTPUT": str(out_path),
         "DOGK_ISSUER_KEY_FILE": str(cfg.key_file),
     })
-    cmd = [cfg.cargo, "test", "--locked", "-p", "checks", "--test", "dogk_payout", "--",
-           "--exact", TEST_NAME, "--nocapture", "--test-threads=1"]
+    cmd = [str(cfg.builder), "--exact", TEST_NAME, "--nocapture", "--test-threads=1"]
     try:
-        proc = subprocess.run(cmd, cwd=cfg.engine_dir, env=env, capture_output=True, text=True,
+        proc = subprocess.run(cmd, cwd=workdir, env=env, capture_output=True, text=True,
                               timeout=cfg.build_timeout)
     except subprocess.TimeoutExpired:
         raise PayoutError("the builder timed out") from None

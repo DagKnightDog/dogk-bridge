@@ -33,14 +33,18 @@ KRC-20 token can be added as another `[[route]]` in the config.
 
 ## Status: what's done and what's next
 
-- [x] Bridge service: watcher, cross-check, ledger, guards, CLI, tests (22 passing)
+- [x] Bridge service: watcher, cross-check, ledger, guards, CLI, tests
 - [x] Server setup: systemd unit and install script
-- [ ] Build the payout command on the 21 Nov testnet code (`/root/dogk` on the
-      test server). That run created all 2.27B DOGK in one "bridge reserve"
-      balance at genesis; each swap is a KCC-20 transfer from the reserve to the
-      burner, with the change going back to the reserve. The command must track
-      the current reserve coin, build and sign one transfer, submit it, wait for
-      acceptance, and report back as set out in `bridge/minter.py`
+- [x] Payout builder `payout/dogk_payout.rs`: one transfer out of the bridge
+      reserve per burn, built, signed and judged by testnet-10 node rules.
+      GitHub compiles it on every push and runs its self-test (two payouts in
+      a row; wrong signer and over-payment both refused by the contract)
+- [x] Payout command `bridge/payout.py` (the bridge's `mint_command`): reads the
+      reserve and a fee coin from a node, runs the builder, re-checks its result,
+      saves it as pending before sending, submits, waits, moves the reserve on.
+      A lost answer re-sends the same signed transaction, so a burn can't be paid twice
+- [ ] First real payout on testnet: point the state file at the 21 Nov reserve
+      coin (or a fresh testnet genesis) and pay to a KasWare testnet wallet
 - [ ] Decide who funds the small KAS deposit each new KCC-20 coin needs (design
       doc: the holder pays about 0.5 KAS as part of the swap)
 - [ ] Choose and verify a second independent KRC-20 indexer, and confirm the

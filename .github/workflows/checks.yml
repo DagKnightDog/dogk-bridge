@@ -80,6 +80,40 @@ jobs:
           set -o pipefail
           cargo test --locked -p checks --test dogk_payout -- --nocapture --test-threads=1 2>&1 | tee ../../payout.log
 
+      - name: The compiled builder, run the way the server runs it
+        working-directory: study/engine
+        run: |
+          set -o pipefail
+          BIN=$(cargo test --locked -p checks --test dogk_payout --no-run --message-format=json 2>/dev/null \
+            | python3 -c "import json,sys
+          for l in sys.stdin:
+              m=json.loads(l)
+              if m.get('reason')=='compiler-artifact' and m.get('executable') and m['target']['name']=='dogk_payout': print(m['executable'])" | tail -n 1)
+          work=$(mktemp -d)
+          echo 0101010101010101010101010101010101010101010101010101010101010101 > "$work/issuer.key"
+          python3 - "$work/request.json" <<'PY'
+          import json, sys
+          json.dump({
+              "format": "dogk-payout-request/1", "network": "testnet-10",
+              "burn_txid": "22" * 32, "feerate": 100, "fee_cap": 100000000, "coin_value": 50000000,
+              "covenant_id": "33" * 32,
+              "reserve": {"transaction_id": "11" * 32, "index": 1, "value": 50000000, "amount": 227000000000000000},
+              "payer": {"transaction_id": "55" * 32, "index": 2, "value": 900000000},
+              "recipient": "44" * 32, "amount": 123456789,
+          }, open(sys.argv[1], "w"))
+          PY
+          (cd "$work" && DOGK_PAYOUT_INPUT="$work/request.json" DOGK_PAYOUT_OUTPUT="$work/result.json" \
+            DOGK_ISSUER_KEY_FILE="$work/issuer.key" "$BIN" --exact a_payout_is_built_and_judged_by_the_node_rules \
+            --nocapture --test-threads=1 2>&1 | tee -a "$GITHUB_WORKSPACE/payout.log")
+          python3 - "$work/result.json" <<'PY' | tee -a "$GITHUB_WORKSPACE/payout.log"
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          assert r["format"] == "dogk-payout/1" and r["amount"] == 123456789
+          assert r["reserve_after"]["amount"] == 227000000000000000 - 123456789
+          assert "01" * 32 not in json.dumps(r)
+          print("payout real-run path ok: fee", r["fee"], "transaction", r["transaction"]["transaction_id"])
+          PY
+
       # Public annotations carry the compiler's or the test's own words, so the result can be
       # read without signing in to GitHub.
       - name: Errors as annotations
@@ -94,6 +128,6 @@ jobs:
       - name: Self-test output
         if: success()
         run: |
-          grep -E 'self-test|payout [12]|refused' payout.log > short.log || true
+          grep -E 'self-test|payout [12]|refused|real-run' payout.log > short.log || true
           body=$(sed -e 's/%/%25/g' short.log | awk '{printf "%s%%0A", $0}')
           echo "::notice title=payout self-test passed::${body}"
