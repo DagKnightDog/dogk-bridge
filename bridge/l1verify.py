@@ -5,8 +5,15 @@ module checks independently that the transfer really exists on chain and really 
 the address that gets paid, so a fault in an indexer (like the September 2026 forged-transfer
 bug, where an extra opcode flipped a failed signature check) cannot make the bridge pay.
 
-A burn passes only when its reveal transaction, as the Kaspa REST API returns it:
-  - is accepted by the network;
+Kasplex reads a transfer from one of two places, and so does this check:
+
+ 1. Payload form (what KasWare sends today): the JSON is the transaction's payload and the
+    sender is the address of the coin spent by input 0 (go-krc20d parsePayloadOpData). The
+    burn passes when input 0 spends a normal Schnorr pay-to-public-key coin of the sender and
+    its signature script is exactly one SIGHASH_ALL signature (so the owner signed this whole
+    transaction, payload included), and no input also carries an inscription.
+
+ 2. Commit-reveal form (older wallets). A burn passes only when its reveal transaction:
   - has exactly one input that carries a Kasplex inscription, and that input's signature script
     is exactly  <one signature push> <redeem script push>  and nothing else;
   - the redeem script is exactly the standard single-key form
@@ -26,7 +33,7 @@ import json
 import urllib.parse
 import urllib.request
 
-from .kaspa_address import PREFIXES, VERSION_SCHNORR, VERSION_SCRIPT_HASH, encode
+from .kaspa_address import PREFIXES, VERSION_SCHNORR, VERSION_SCRIPT_HASH, AddressError, decode, encode
 
 OK, BAD, UNAVAILABLE = "ok", "bad", "unavailable"
 HEADER = b"kasplex"
@@ -97,6 +104,15 @@ def parse_envelope(signature_script: bytes) -> tuple[bytes, bytes, dict] | None:
     if payload is None or len(body) > 4:
         raise ScriptError("no single JSON payload")
 
+    doc = _strict_json(payload)
+    return key, redeem, doc
+
+
+def p2sh_address(redeem: bytes, network: str) -> str:
+    return encode(PREFIXES[network], VERSION_SCRIPT_HASH, hashlib.blake2b(redeem, digest_size=32).digest())
+
+
+def _strict_json(raw: bytes) -> dict:
     def no_dupes(pairs):
         keys = [k for k, _ in pairs]
         if len(keys) != len(set(keys)):
@@ -104,16 +120,50 @@ def parse_envelope(signature_script: bytes) -> tuple[bytes, bytes, dict] | None:
         return dict(pairs)
 
     try:
-        doc = json.loads(payload.decode("utf-8"), object_pairs_hook=no_dupes)
+        doc = json.loads(raw.decode("utf-8"), object_pairs_hook=no_dupes)
     except (UnicodeDecodeError, json.JSONDecodeError) as e:
         raise ScriptError(f"payload is not JSON: {e}") from None
     if not isinstance(doc, dict):
         raise ScriptError("payload is not a JSON object")
-    return key, redeem, doc
+    return doc
 
 
-def p2sh_address(redeem: bytes, network: str) -> str:
-    return encode(PREFIXES[network], VERSION_SCRIPT_HASH, hashlib.blake2b(redeem, digest_size=32).digest())
+def _check_op(doc: dict, tick: str, burn_address: str, amount: int) -> str | None:
+    if str(doc.get("p", "")).lower() != "krc-20" or str(doc.get("op", "")).lower() != "transfer":
+        return "not a krc-20 transfer"
+    if str(doc.get("tick", "")).upper() != tick.upper():
+        return f"ticker {doc.get('tick')!r}, not {tick}"
+    if doc.get("to") != burn_address:
+        return "not sent to the burn address"
+    if not (isinstance(doc.get("amt"), str) and doc["amt"].isdigit() and int(doc["amt"]) == amount):
+        return f"amount {doc.get('amt')!r}, the indexer says {amount}"
+    return None
+
+
+def _payload_form(tx: dict, network: str, tick: str, burn_address: str, sender: str, amount: int) -> str | None:
+    try:
+        doc = _strict_json(bytes.fromhex(tx.get("payload") or ""))
+    except (ScriptError, ValueError) as e:
+        return f"payload: {e}"
+    inputs = tx.get("inputs") or []
+    if not inputs:
+        return "no inputs"
+    first = inputs[0]
+    try:
+        address = decode(first.get("previous_outpoint_address") or "")
+    except AddressError as e:
+        return f"input 0: {e}"
+    if address.version != VERSION_SCHNORR or address.prefix != PREFIXES[network]:
+        return "input 0 is not a normal Schnorr address coin"
+    if str(address) != sender:
+        return f"input 0 belongs to {address}, the indexer says {sender}"
+    try:
+        parts = _pushes(bytes.fromhex(first.get("signature_script") or ""))
+    except (ScriptError, ValueError) as e:
+        return f"input 0: {e}"
+    if len(parts) != 1 or parts[0][1] is None or len(parts[0][1]) != 65 or parts[0][1][-1] != 0x01:
+        return "input 0 is not exactly one SIGHASH_ALL signature"
+    return _check_op(doc, tick, burn_address, amount)
 
 
 def check_burn_tx(tx: dict, network: str, tick: str, burn_address: str, sender: str, amount: int) -> str | None:
@@ -128,19 +178,18 @@ def check_burn_tx(tx: dict, network: str, tick: str, burn_address: str, sender: 
             return f"input {n}: {e}"
         if env is not None:
             found.append((inp, env))
+    if tx.get("payload"):
+        if found:
+            return "both a payload and an inscription: ambiguous"
+        return _payload_form(tx, network, tick, burn_address, sender, amount)
     if len(found) != 1:
         return f"{len(found)} Kasplex inscriptions in the transaction, expected one"
     inp, (key, redeem, doc) = found[0]
     if inp.get("previous_outpoint_address") != p2sh_address(redeem, network):
         return "the spent coin is not the script hash of the redeem script"
-    if str(doc.get("p", "")).lower() != "krc-20" or str(doc.get("op", "")).lower() != "transfer":
-        return "not a krc-20 transfer"
-    if str(doc.get("tick", "")).upper() != tick.upper():
-        return f"ticker {doc.get('tick')!r}, not {tick}"
-    if doc.get("to") != burn_address:
-        return "not sent to the burn address"
-    if not (isinstance(doc.get("amt"), str) and doc["amt"].isdigit() and int(doc["amt"]) == amount):
-        return f"amount {doc.get('amt')!r}, the indexer says {amount}"
+    why = _check_op(doc, tick, burn_address, amount)
+    if why:
+        return why
     signer = encode(PREFIXES[network], VERSION_SCHNORR, key)
     if signer != sender:
         return f"signed by {signer}, the indexer says {sender}"

@@ -136,3 +136,34 @@ class BridgeWithVerifierTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RealPayloadBurnTests(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        self.f = json.loads((Path(__file__).parent / "fixtures" / "tn10_payload_burn.json").read_text())
+
+    def run_check(self, tx=None, **kw):
+        f = self.f
+        args = dict(tick=f["tick"], burn_address=f["burn_address"], sender=f["sender"], amount=f["amount"])
+        args.update(kw)
+        return check_burn_tx(tx or f["tx"], NET, args["tick"], args["burn_address"], args["sender"], args["amount"])
+
+    def test_the_real_burn_passes(self):
+        self.assertIsNone(self.run_check())
+
+    def test_tampered_copies_fail(self):
+        import copy
+        self.assertIn("amount", self.run_check(amount=self.f["amount"] + 1))
+        self.assertIn("ticker", self.run_check(tick="DOGK"))
+        self.assertIn("belongs to", self.run_check(sender=SENDER))
+        t = copy.deepcopy(self.f["tx"])
+        t["inputs"][0]["signature_script"] = t["inputs"][0]["signature_script"][:-2] + "02"
+        self.assertIn("SIGHASH_ALL", self.run_check(t))
+        t = copy.deepcopy(self.f["tx"])
+        t["inputs"][0]["previous_outpoint_address"] = p2sh_address(b"x", NET)
+        self.assertIn("normal Schnorr", self.run_check(t))
+        t = copy.deepcopy(self.f["tx"])
+        t["payload"] = json.dumps({"p": "krc-20", "op": "transfer", "tick": "TFMVV", "amt": "10000000000",
+                                   "to": "kaspatest:x"}).encode().hex()
+        self.assertIn("burn address", self.run_check(t))
