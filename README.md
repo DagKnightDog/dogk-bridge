@@ -89,6 +89,11 @@ KRC-20 token can be added as another `[[route]]` in the config.
       Full swap through the page on 16 Dec 2026: 850 TFMVV burned, 850 DOGK
       paid by the service. At launch: set ACTIVE = "mainnet" and fill in the
       mainnet bridge address and swap dates
+- [x] Final testnet run with the launch settings (16 Dec 2026): 0.7 KAS deposit,
+      0.2 KAS fee cap, deposit sweeping; 1,000 TFMVV swapped through the page and
+      paid by the service in seconds (553cbf4e…0997). ECDSA holders and mainnet
+      rules are covered by the GitHub self-tests
+- [ ] Launch: Thu 17 Dec 2026, 4:00 pm AEDT; swap closes Wed 17 Mar 2027, 4:00 pm AEDT
 - [ ] Independent review of the minter setup and bridge code
 - [ ] Mainnet deploy from the fresh DOGK-only wallet
 
