@@ -574,6 +574,38 @@ def reserve_from_chain(chain: dict, issuer_x_only: bytes) -> tuple[str, dict]:
 # --------------------------------------------------------------------------
 
 
+async def _main_check(cfg: PayoutConfig) -> int:
+    """Read-only: is the reserve coin on chain, and can the issuer pay a payout?"""
+    state = load_state(cfg.state_file)
+    node = KaspaNode(cfg.network)
+    try:
+        await node.open()
+        r = state["reserve"]
+        addr = node.address_of(r["script_public_key_version"], r["script_public_key"])
+        entry = find_entry(await node.utxos(addr), r)
+        print(f"covenant : {state['covenant_id']}")
+        print(f"reserve  : {r['amount']} units at {r['transaction_id']}:{r['index']}")
+        if entry is None:
+            print("           NOT on chain (spent or unknown)")
+        else:
+            wrong = entry_matches(entry, r, state["covenant_id"])
+            print("           on chain" + (" BUT differs: " + ", ".join(wrong) if wrong else ", matches"))
+        issuer = x_only_owner(cfg.issuer_address, cfg.network)
+        coins = await node.utxos(cfg.issuer_address)
+        plain = [e["utxoEntry"]["amount"] for e in coins if not e["utxoEntry"].get("covenantId")]
+        need = cfg.coin_value + cfg.fee_cap
+        print(f"issuer   : {cfg.issuer_address}")
+        print(f"           {len(plain)} plain coins, {sum(plain) / 1e8:.8f} KAS; largest {max(plain, default=0) / 1e8:.8f}")
+        print(f"           a payout needs one coin of at least {need / 1e8:.8f} KAS: "
+              + ("OK" if pick_payer(coins, p2pk_script_hex(issuer), need) else "MISSING"))
+        print(f"pending  : {'yes, ' + state['pending']['burn_txid'] if state.get('pending') else 'none'}")
+        est = await node.fee_estimate()
+        print(f"feerate  : {choose_feerate(est, cfg.max_feerate)} sompi/gram would be used")
+        return 0
+    finally:
+        await node.close()
+
+
 def report(obj: dict) -> None:
     print(json.dumps(obj), flush=True)
 
@@ -609,6 +641,7 @@ def main(argv=None) -> int:
     from_chain = sub.add_parser("init-from-chain", help="write the first state file from a run's chain.json")
     from_chain.add_argument("--chain", required=True)
     sub.add_parser("show", help="print the state file")
+    sub.add_parser("check", help="read-only: reserve on chain, issuer funds, fee rate")
     # The bridge calls it without a sub-command, with these flags:
     p.add_argument("--covenant")
     p.add_argument("--to")
@@ -630,6 +663,8 @@ def main(argv=None) -> int:
         print(f"covenant: {covenant}")
         print(f"state written to {cfg.state_file}")
         return 0
+    if args.cmd == "check":
+        return asyncio.run(_main_check(load_config(args.config)))
     if args.cmd == "show":
         cfg = load_config(args.config)
         print(json.dumps(load_state(cfg.state_file), indent=2))
