@@ -146,7 +146,7 @@
       <ol class="steps" id="steps">
         <li id="s1"><div class="dot">1</div><div><b>Burn your KRC-20 <span class="tk">DOGK</span></b><span>Your full balance, <span class="amtTxt">…</span>, goes to the burn address. Nobody holds a key for it, so these tokens are gone for good.</span></div></li>
         <li id="s2"><div class="dot">2</div><div><b>Send the 0.5 KAS deposit</b><span>Pays for your new KCC-20 coin on Kaspa L1. It must come from this wallet, in one payment of at least 0.5 KAS.</span></div></li>
-        <li id="s3"><div class="dot">3</div><div><b>Receive KCC-20 DOGK</b><span>The bridge checks both on chain and sends <span class="amtTxt">…</span> KCC-20 DOGK to this wallet, usually within a few minutes.</span></div></li>
+        <li id="s3"><div class="dot">3</div><div><b>Receive KCC-20 DOGK</b><span>The bridge checks both on chain and sends <span class="amtNum">…</span> KCC-20 DOGK to this wallet, usually within a few minutes.</span></div></li>
       </ol>
       <div class="warn hidden" id="closedMsg"></div>
       <label class="confirm" id="confirmBox"><input type="checkbox" id="agree"> <span>I understand my entire KRC-20 <span class="tk">DOGK</span> balance will be burned permanently, and that I receive the same amount of KCC-20 DOGK in this wallet once the bridge has checked my burn and my 0.5 KAS deposit.</span></label>
@@ -329,6 +329,7 @@
       $("krcBal").textContent = fmt(krc);
       $("kasBal").textContent = fmt(kas);
       document.querySelectorAll(".amtTxt").forEach(e => e.textContent = `${fmt(krc)} ${C.tick}`);
+      document.querySelectorAll(".amtNum").forEach(e => e.textContent = fmt(krc));
       let burns = [], deposits = [];
       try { [burns, deposits] = await Promise.all([readBurns(), readDeposits()]); }
       catch (e) { fail("walletErr", `Swap history could not be read right now (${e.message}). Your balances above are current.`); }
