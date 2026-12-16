@@ -10,8 +10,8 @@ install -d -o dogk-bridge -g dogk-bridge -m 700 /var/lib/dogk-bridge
 install -d -m 755 /etc/dogk-bridge /opt/dogk-bridge
 
 rm -rf /opt/dogk-bridge/bridge /opt/dogk-bridge/deploy
-rm -rf /opt/dogk-bridge/payout
-cp -a "$REPO_DIR/bridge" "$REPO_DIR/deploy" "$REPO_DIR/payout" "$REPO_DIR/config.example.toml" "$REPO_DIR/README.md" /opt/dogk-bridge/
+rm -rf /opt/dogk-bridge/payout /opt/dogk-bridge/assets
+cp -a "$REPO_DIR/bridge" "$REPO_DIR/deploy" "$REPO_DIR/payout" "$REPO_DIR/assets" "$REPO_DIR/config.example.toml" "$REPO_DIR/README.md" /opt/dogk-bridge/
 
 # The payout builder runs inside the reference study checkout from the 21 Nov run.
 STUDY=/opt/dogk/kaspa-kcc20-reference-study
