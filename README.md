@@ -1,1 +1,80 @@
 # dogk-bridge
+
+Swap bridge for DOGK on Kaspa: a holder burns their KRC-20 DOGK, and the bridge
+mints the same amount of KCC-20 DOGK back to the address that burned. 1:1, full
+balance, open for one year.
+
+Built so one service can run several token routes. DOGK is the first; any other
+KRC-20 token can be added as another `[[route]]` in the config.
+
+## How it works
+
+1. **Watch.** Every 20 seconds, read KRC-20 transfers *to the burn address* from
+   two independent indexers.
+2. **Check.** A burn counts only if both indexers agree on it (same tx id, sender,
+   amount, accepted), it is at least 2 minutes old, and it falls inside the swap
+   window.
+3. **Record.** Each burn is stored once, keyed by its transaction id.
+4. **Mint.** The bridge calls the separate KCC-20 minter to send the same amount
+   to the burner's address.
+5. **Guard.** The bridge pauses itself and alerts if:
+   - the indexers disagree about a burn
+   - a mint's outcome is unknown (timeout, crash, unreadable reply)
+   - the service stopped part-way through a mint
+   - total minted would exceed total burned, or the route's mint allowance
+
+## Safety rules
+
+- A burn is minted **at most once**. A crash mid-mint parks that burn as
+  `needs_review` for a human to check on chain. It is never retried blindly.
+- The mint key **is not in this repo or the config**. Only the mint command can
+  read it.
+- Tokens always go back to the address that burned. Nobody can redirect a swap.
+
+## Status: what's done and what's next
+
+- [x] Bridge service: watcher, cross-check, ledger, guards, CLI, tests (22 passing)
+- [x] Server setup: systemd unit and install script
+- [ ] Wrap the 21 Nov testnet KCC-20 minter (`/root/dogk` on the test server) as
+      the mint command, following the contract in `bridge/minter.py`
+- [ ] Choose and verify a second independent KRC-20 indexer, and confirm the
+      response field names in `bridge/indexer.py` against live testnet
+- [ ] Deploy a test KCC-20 DOGK with the full 2.27B minter allowance on testnet
+- [ ] Swap page on dagknightdog.com (connect KasWare, burn full balance, receipt)
+- [ ] End-to-end testnet runs, including attack cases
+- [ ] Independent review of the minter setup and bridge code
+- [ ] Mainnet deploy from the fresh DOGK-only wallet
+
+## Running it
+
+```bash
+# on the server, as root
+git clone https://github.com/DagKnightDog/dogk-bridge /root/dogk-bridge
+bash /root/dogk-bridge/deploy/install.sh
+nano /etc/dogk-bridge/config.toml        # fill in addresses, covenant id, indexers
+
+cd /opt/dogk-bridge
+sudo -u dogk-bridge python3 -m bridge --config /etc/dogk-bridge/config.toml once     # one test poll
+systemctl enable --now dogk-bridge                                                    # run for real
+```
+
+Day-to-day:
+
+```bash
+python3 -m bridge --config /etc/dogk-bridge/config.toml status    # totals, pause state
+python3 -m bridge --config /etc/dogk-bridge/config.toml pause "reason"
+python3 -m bridge --config /etc/dogk-bridge/config.toml resume
+# a burn parked as needs_review, after checking the chain:
+python3 -m bridge --config ... resolve <burn_txid> minted <mint_txid>   # it did go through
+python3 -m bridge --config ... resolve <burn_txid> retry                # it didn't; try again
+```
+
+To update after new commits: `cd /root/dogk-bridge && git pull && bash deploy/install.sh && systemctl restart dogk-bridge`
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+No third-party packages are needed: Python 3.11+ standard library only.

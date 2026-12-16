@@ -1,0 +1,33 @@
+# Copy to /etc/dogk-bridge/config.toml and fill in.
+# This file holds NO keys. The mint key belongs to the mint command only.
+
+[bridge]
+network = "testnet-10"                       # "mainnet" when going live
+db_path = "/var/lib/dogk-bridge/bridge.sqlite"
+poll_seconds = 20
+confirm_seconds = 120                        # wait 2 min after a burn before minting
+# The proven KCC-20 minter from the 21 Nov testnet run, wrapped to follow
+# the contract in bridge/minter.py. Runs as the dogk-bridge user.
+mint_command = ["/opt/dogk-bridge/minter/mint"]
+alert_webhook = ""                           # optional: Telegram/Discord webhook URL
+
+# Two independent indexers are required. A burn only counts if both agree.
+# VERIFY both URLs and response fields against live testnet before mainnet.
+[[indexer]]
+name = "kasplex"
+base_url = "https://tn10api.kasplex.org"      # mainnet: https://api.kasplex.org
+
+[[indexer]]
+name = "second-indexer"
+base_url = "https://REPLACE-WITH-SECOND-INDEPENDENT-KRC20-API"
+
+# One [[route]] per token. DOGK first; other KRC-20 projects can be added later
+# with their own burn address, KCC-20 covenant and allowance.
+[[route]]
+tick = "DOGK"
+burn_address = "kaspatest:REPLACE-WITH-BURN-ADDRESS"
+kcc20_covenant_id = "REPLACE-WITH-TESTNET-KCC20-COVENANT-ID"
+decimals = 8
+mint_allowance = 227000000000000000           # 2.27B DOGK x 10^8
+opens_at = 1767225600                        # unix time the swap opens
+closes_at = 1798761600                       # one year later

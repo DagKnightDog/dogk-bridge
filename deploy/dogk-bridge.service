@@ -1,0 +1,21 @@
+[Unit]
+Description=DOGK KRC-20 to KCC-20 bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dogk-bridge
+Group=dogk-bridge
+WorkingDirectory=/opt/dogk-bridge
+ExecStart=/usr/bin/python3 -m bridge --config /etc/dogk-bridge/config.toml run
+Restart=always
+RestartSec=10
+# Hardening: the service only needs its own data folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/dogk-bridge
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
