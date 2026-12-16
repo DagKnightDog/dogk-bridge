@@ -35,8 +35,14 @@ KRC-20 token can be added as another `[[route]]` in the config.
 
 - [x] Bridge service: watcher, cross-check, ledger, guards, CLI, tests (22 passing)
 - [x] Server setup: systemd unit and install script
-- [ ] Wrap the 21 Nov testnet KCC-20 minter (`/root/dogk` on the test server) as
-      the mint command, following the contract in `bridge/minter.py`
+- [ ] Build the payout command on the 21 Nov testnet code (`/root/dogk` on the
+      test server). That run created all 2.27B DOGK in one "bridge reserve"
+      balance at genesis; each swap is a KCC-20 transfer from the reserve to the
+      burner, with the change going back to the reserve. The command must track
+      the current reserve coin, build and sign one transfer, submit it, wait for
+      acceptance, and report back as set out in `bridge/minter.py`
+- [ ] Decide who funds the small KAS deposit each new KCC-20 coin needs (design
+      doc: the holder pays about 0.5 KAS as part of the swap)
 - [ ] Choose and verify a second independent KRC-20 indexer, and confirm the
       response field names in `bridge/indexer.py` against live testnet
 - [ ] Deploy a test KCC-20 DOGK with the full 2.27B minter allowance on testnet

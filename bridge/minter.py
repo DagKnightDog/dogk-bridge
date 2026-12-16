@@ -1,8 +1,15 @@
-"""Mint KCC-20 tokens by calling an external command.
+"""Pay out KCC-20 tokens by calling an external command.
+
+Model proven on testnet-10 on 21 Nov 2026 (/root/dogk/dogk_run.rs): genesis
+creates the whole 2.27B DOGK supply in one standard KCC-20 balance owned by
+the issuer key (the "bridge reserve"). Each swap is an ordinary KCC-20
+transfer from the reserve: recipient gets the burned amount, the rest goes
+back to the reserve. So "mint" here means "pay out from the reserve", and the
+reserve balance itself is the on-chain cap.
 
 The bridge never builds KCC-20 transactions itself. It calls one small,
-separately tested program (the covenant minter proven on testnet on
-21 Nov 2026) and only trusts what that program reports.
+separately tested program built on the same reference code, and only trusts
+what that program reports.
 
 Contract with the mint command:
     <mint_command...> --covenant <id> --to <address> --amount <int> --burn-txid <txid>
