@@ -65,6 +65,19 @@ def main(argv: list[str] | None = None) -> int:
             "paused": ledger.paused(),
             "by_status": ledger.counts_by_status(),
             "routes": {r.tick: ledger.totals(r.tick) | {"allowance": r.mint_allowance} for r in bridge.cfg.routes},
+            "waiting_for_deposit": [
+                {"burn": row["burn_txid"], "from": row["sender"], "amount": row["amount"]}
+                for r in bridge.cfg.routes if r.deposit_sompi > 0
+                for row in ledger.pending(r.tick) if not row["deposit_txid"]
+            ],
+            "unused_deposits": [
+                {"deposit": d["txid"], "from": d["sender"], "sompi": d["amount"]} for d in ledger.unclaimed_deposits()
+            ],
+            "recent": [
+                {"burn": row["burn_txid"], "status": row["status"], "amount": row["amount"], "payout": row["mint_txid"],
+                 "error": row["last_error"]}
+                for row in ledger.db.execute("SELECT * FROM burns ORDER BY updated_at DESC LIMIT 5")
+            ],
         }
         print(json.dumps(out, indent=2))
     elif args.cmd == "pause":
