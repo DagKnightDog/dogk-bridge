@@ -21,16 +21,18 @@ if [ -d "$STUDY/engine/crates/checks/tests" ]; then
   if [ ! -e "$STUDY/kcc20-reference" ] && [ -d /opt/dogk/kcc20-reference ]; then
     ln -s /opt/dogk/kcc20-reference "$STUDY/kcc20-reference"
   fi
-  cp "$REPO_DIR/payout/dogk_payout.rs" "$STUDY/engine/crates/checks/tests/dogk_payout.rs"
-  echo "Building and self-testing the payout builder (first time takes a few minutes)..."
-  ( cd "$STUDY/engine" && cargo test --locked -p checks --test dogk_payout -- --nocapture --test-threads=1 2>&1 | tail -n 12 )
-  BIN=$(cd "$STUDY/engine" && cargo test --locked -p checks --test dogk_payout --no-run --message-format=json 2>/dev/null \
-        | python3 -c "import json,sys
+  cp "$REPO_DIR/payout/dogk_payout.rs" "$REPO_DIR/payout/dogk_genesis.rs" "$STUDY/engine/crates/checks/tests/"
+  echo "Building and self-testing the payout and genesis builders (first time takes a few minutes)..."
+  ( cd "$STUDY/engine" && cargo test --locked -p checks --test dogk_payout --test dogk_genesis -- --nocapture --test-threads=1 2>&1 | tail -n 20 )
+  for T in dogk_payout dogk_genesis; do
+    BIN=$(cd "$STUDY/engine" && cargo test --locked -p checks --test "$T" --no-run --message-format=json 2>/dev/null \
+          | python3 -c "import json,sys
 for l in sys.stdin:
     m=json.loads(l)
-    if m.get('reason')=='compiler-artifact' and m.get('executable') and m['target']['name']=='dogk_payout': print(m['executable'])" | tail -n 1)
-  install -m 755 "$BIN" /opt/dogk-bridge/payout/dogk-payout-builder
-  echo "Payout builder installed at /opt/dogk-bridge/payout/dogk-payout-builder"
+    if m.get('reason')=='compiler-artifact' and m.get('executable') and m['target']['name']==sys.argv[1]: print(m['executable'])" "$T" | tail -n 1)
+    install -m 755 "$BIN" "/opt/dogk-bridge/payout/${T//_/-}-builder"
+    echo "Builder installed at /opt/dogk-bridge/payout/${T//_/-}-builder"
+  done
 else
   echo "NOTE: $STUDY not found; the payout builder was not installed."
 fi
