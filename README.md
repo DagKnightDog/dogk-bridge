@@ -55,7 +55,10 @@ KRC-20 token can be added as another `[[route]]` in the config.
       which must never move or change); the
       genesis spends its output, so the details are tied to the token ID for
       good. The 21 Nov test token has none, which is why KasWare shows a random
-      name and raw base units. Needs a fresh testnet genesis to rehearse
+      name and raw base units. Rehearsed on testnet 16 Dec 2026: token
+      fdbda302b2774fe6c980b32f38ec9f10405ef2ae328050ed335364014d750b45
+      (details tx 6392892e…3b29c, genesis f88a30df…7de828), then a payout
+      9749b6d9…99c5a57 of 1,000 DOGK to a KasWare testnet wallet
 - [ ] Decide who funds the small KAS deposit each new KCC-20 coin needs (design
       doc: the holder pays about 0.5 KAS as part of the swap)
 - [ ] Choose and verify a second independent KRC-20 indexer, and confirm the
