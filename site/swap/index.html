@@ -204,6 +204,7 @@
       kaspa: "https://api-tn10.kaspa.org",
       opens: 0, closes: Infinity,
       preview: true,
+      historyDeposit: 50000000n, // test deposits before 16 Dec 2026 were 0.5 KAS
     },
     mainnet: {
       wallet: "kaspa_mainnet",
@@ -307,7 +308,7 @@
       const senders = new Set((tx.inputs || []).map(i => i.previous_outpoint_address));
       if (senders.size !== 1 || !senders.has(account)) continue;
       const paid = (tx.outputs || []).filter(o => o.script_public_key_address === C.bridge).reduce((s, o) => s + BigInt(o.amount), 0n);
-      if (paid >= DEPOSIT) out.push({ txid: tx.transaction_id, time: Number(tx.block_time) });
+      if (paid >= (C.historyDeposit || DEPOSIT)) out.push({ txid: tx.transaction_id, time: Number(tx.block_time) });
     }
     return out.sort((a, b) => a.time - b.time);
   }
