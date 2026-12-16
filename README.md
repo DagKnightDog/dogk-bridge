@@ -73,8 +73,12 @@ KRC-20 token can be added as another `[[route]]` in the config.
 - [x] Burn address with no possible owner (tools/burn_address.py):
       mainnet kaspa:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxuf7f87j83
       testnet kaspatest:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxugc0u3vk4
-- [ ] Test burn on testnet (KRC-20 DOGK does not exist there; the test route
-      uses the open-mint testnet token TFMVV)
+- [x] First end-to-end swap on testnet (16 Dec 2026): 100 TFMVV burned from
+      KasWare (payload form, d03efc49…5e12e) + 0.5 KAS deposit (588054a8…13b67);
+      the bridge verified both and paid 100 DOGK (KCC-20) back automatically.
+      KRC-20 DOGK does not exist on testnet, so the test route uses TFMVV
+- [ ] Run the bridge as an always-on service on testnet, and test attack cases
+      (burn without deposit, deposit from another address, repeated burn ids)
 - [ ] Swap page on dagknightdog.com (connect KasWare, burn full balance, receipt)
 - [ ] End-to-end testnet runs, including attack cases
 - [ ] Independent review of the minter setup and bridge code
