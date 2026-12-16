@@ -70,7 +70,7 @@ fn gate_for(network: &str) -> Option<(&'static str, GateParams)> {
 
 /// The least fee rate this builder accepts, in sompi per gram; the gate's own mempool floor
 /// is checked on top.
-const MIN_FEERATE: u64 = 1;
+const MIN_FEERATE: u64 = 100;
 /// Rounds of the fee fixed point before the larger of the last two candidates is taken.
 const FEE_ROUNDS: usize = 6;
 /// No payout may pay more than this in fees, whatever the request says.
@@ -908,9 +908,9 @@ fn self_test() {
     self_test_at(&harness, 955);
     // The same payout judged by mainnet rules, at a mainnet fee rate.
     let mainnet = Harness::pinned().with_node(GateParams::mainnet());
-    let request = Request { network: "mainnet".to_string(), feerate: 1, ..made_up_request(1) };
+    let request = Request { network: "mainnet".to_string(), feerate: 100, ..made_up_request(100) };
     let result = build(&mainnet, &request, TEST_ISSUER).unwrap_or_else(|error| panic!("mainnet payout: {error}"));
-    println!("  mainnet payout at fee rate 1: fee {} sompi", result["fee"]);
+    println!("  mainnet payout at fee rate 100: fee {} sompi", result["fee"]);
     let wrong = Request { network: "testnet-10".to_string(), ..request };
     assert!(build(&mainnet, &wrong, TEST_ISSUER).is_err(), "testnet request on mainnet rules");
 }

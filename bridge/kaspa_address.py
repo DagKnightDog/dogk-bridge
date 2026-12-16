@@ -120,6 +120,20 @@ def x_only_owner(text: str, network: str) -> bytes:
     return address.payload
 
 
+def owner_of(text: str, network: str) -> tuple[str, bytes]:
+    """("schnorr", 32-byte x-only key) or ("ecdsa", 33-byte compressed key) for a holder's
+    address; KCC-20 coins can be owned by either (KCC-2 schemes 0x00 and 0x02)."""
+    address = decode(text)
+    want = PREFIXES.get(network)
+    if address.prefix != want:
+        raise AddressError(f"address is for {address.prefix!r}, the bridge runs on {network!r}")
+    if address.version == VERSION_SCHNORR:
+        return "schnorr", address.payload
+    if address.version == VERSION_ECDSA:
+        return "ecdsa", address.payload
+    raise AddressError("a script-hash address cannot receive bridged tokens; use a normal wallet address")
+
+
 def p2pk_script_hex(x_only: bytes) -> str:
     """Version-0 pay-to-public-key script of an x-only key: OP_DATA_32 <key> OP_CHECKSIG."""
     if len(x_only) != 32:

@@ -9,7 +9,7 @@ Kasplex reads a transfer from one of two places, and so does this check:
 
  1. Payload form (what KasWare sends today): the JSON is the transaction's payload and the
     sender is the address of the coin spent by input 0 (go-krc20d parsePayloadOpData). The
-    burn passes when input 0 spends a normal Schnorr pay-to-public-key coin of the sender and
+    burn passes when input 0 spends a normal Schnorr or ECDSA pay-to-public-key coin of the sender and
     its signature script is exactly one SIGHASH_ALL signature (so the owner signed this whole
     transaction, payload included), and no input also carries an inscription.
 
@@ -33,7 +33,8 @@ import json
 import urllib.parse
 import urllib.request
 
-from .kaspa_address import PREFIXES, VERSION_SCHNORR, VERSION_SCRIPT_HASH, AddressError, decode, encode
+from .kaspa_address import (PREFIXES, VERSION_ECDSA, VERSION_SCHNORR, VERSION_SCRIPT_HASH, AddressError, decode,
+                            encode)
 
 OK, BAD, UNAVAILABLE = "ok", "bad", "unavailable"
 HEADER = b"kasplex"
@@ -86,9 +87,10 @@ def parse_envelope(signature_script: bytes) -> tuple[bytes, bytes, dict] | None:
     if len(sig) not in (64, 65):
         raise ScriptError("the signature push is not a Schnorr signature")
     r = _pushes(redeem)
-    if (len(r) < 7 or r[0][0] != 0x20 or r[1] != (0xac, None) or r[2] != (0x00, None)
+    single = (r[0][0] == 0x20 and r[1:2] == [(0xac, None)]) or (r[0][0] == 0x21 and r[1:2] == [(0xab, None)])
+    if (len(r) < 7 or not single or r[2] != (0x00, None)
             or r[3] != (0x63, None) or r[4] != (0x07, HEADER) or r[-1] != (0x68, None)):
-        raise ScriptError("redeem script is not <key> CHECKSIG FALSE IF 'kasplex' ... ENDIF")
+        raise ScriptError("redeem script is not <key> CHECKSIG(ECDSA) FALSE IF 'kasplex' ... ENDIF")
     key = r[0][1]
     body = r[5:-1]
     payload, i = None, 0
@@ -153,8 +155,8 @@ def _payload_form(tx: dict, network: str, tick: str, burn_address: str, sender: 
         address = decode(first.get("previous_outpoint_address") or "")
     except AddressError as e:
         return f"input 0: {e}"
-    if address.version != VERSION_SCHNORR or address.prefix != PREFIXES[network]:
-        return "input 0 is not a normal Schnorr address coin"
+    if address.version not in (VERSION_SCHNORR, VERSION_ECDSA) or address.prefix != PREFIXES[network]:
+        return "input 0 is not a normal (Schnorr or ECDSA) address coin"
     if str(address) != sender:
         return f"input 0 belongs to {address}, the indexer says {sender}"
     try:
@@ -190,7 +192,7 @@ def check_burn_tx(tx: dict, network: str, tick: str, burn_address: str, sender: 
     why = _check_op(doc, tick, burn_address, amount)
     if why:
         return why
-    signer = encode(PREFIXES[network], VERSION_SCHNORR, key)
+    signer = encode(PREFIXES[network], VERSION_SCHNORR if len(key) == 32 else VERSION_ECDSA, key)
     if signer != sender:
         return f"signed by {signer}, the indexer says {sender}"
     return None

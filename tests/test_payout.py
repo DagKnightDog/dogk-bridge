@@ -41,6 +41,7 @@ def fake_result(request, state, fee=40_000):
     return {
         "format": payout.RESULT_FORMAT, "network": request["network"], "burn_txid": request["burn_txid"],
         "covenant_id": request["covenant_id"], "issuer": ISSUER.hex(), "recipient": request["recipient"],
+        "recipient_scheme": request.get("recipient_scheme", "schnorr"),
         "amount": request["amount"], "fee": fee,
         "reserve_before": dict(r),
         "holder_coin": {"transaction_id": txid, "index": 0, "value": cv, "amount": request["amount"],
@@ -162,6 +163,12 @@ class PayoutTest(unittest.TestCase):
         self.assertEqual(self.builds[0]["recipient"], HOLDER.hex())
         self.assertEqual(self.builds[0]["feerate"], 100)
 
+    def test_an_ecdsa_holder_is_paid_by_key_hash_scheme(self):
+        key = b"\x02" + HOLDER
+        self.pay(42, "33" * 32, to=encode("kaspatest", 1, key))
+        req = self.builds[-1]
+        self.assertEqual((req["recipient"], req["recipient_scheme"]), (key.hex(), "ecdsa"))
+
     def test_the_same_burn_is_never_paid_twice(self):
         t1 = self.pay(500, "11" * 32)
         t2 = self.pay(500, "11" * 32)
@@ -227,7 +234,7 @@ class PayoutTest(unittest.TestCase):
 
     def test_bad_requests_are_refused_before_anything(self):
         for kwargs in ({"amount": 0}, {"amount": SUPPLY + 1}, {"to": ISSUER_ADDR},
-                       {"to": encode("kaspa", 0, HOLDER)}, {"to": encode("kaspatest", 1, b"\x02" + HOLDER)}):
+                       {"to": encode("kaspa", 0, HOLDER)}, {"to": encode("kaspatest", 8, HOLDER)}):
             with self.assertRaises(payout.PayoutError):
                 self.pay(**{"amount": 5, **kwargs})
         with self.assertRaises(payout.PayoutError):

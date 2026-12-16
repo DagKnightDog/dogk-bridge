@@ -162,8 +162,26 @@ class RealPayloadBurnTests(unittest.TestCase):
         self.assertIn("SIGHASH_ALL", self.run_check(t))
         t = copy.deepcopy(self.f["tx"])
         t["inputs"][0]["previous_outpoint_address"] = p2sh_address(b"x", NET)
-        self.assertIn("normal Schnorr", self.run_check(t))
+        self.assertIn("normal (Schnorr or ECDSA)", self.run_check(t))
         t = copy.deepcopy(self.f["tx"])
         t["payload"] = json.dumps({"p": "krc-20", "op": "transfer", "tick": "TFMVV", "amt": "10000000000",
                                    "to": "kaspatest:x"}).encode().hex()
         self.assertIn("burn address", self.run_check(t))
+
+
+class EcdsaTests(unittest.TestCase):
+    def test_ecdsa_payload_burn_passes(self):
+        from pathlib import Path
+        f = json.loads((Path(__file__).parent / "fixtures" / "tn10_payload_burn.json").read_text())
+        key = b"\x03" + bytes(range(40, 72))
+        sender = encode("kaspatest", 1, key)
+        t = json.loads(json.dumps(f["tx"]))
+        t["inputs"][0]["previous_outpoint_address"] = sender
+        self.assertIsNone(check_burn_tx(t, NET, f["tick"], f["burn_address"], sender, f["amount"]))
+
+    def test_ecdsa_envelope_burn_passes_and_mixed_forms_fail(self):
+        key = b"\x02" + KEY
+        red = b"\x21" + key + b"\xab" + b"\x00\x63" + push(b"kasplex") + b"\x00" + push(op_json()) + b"\x68"
+        self.assertIsNone(check(tx(red), sender=encode("kaspatest", 1, key)))
+        bad = b"\x21" + key + b"\xac" + b"\x00\x63" + push(b"kasplex") + b"\x00" + push(op_json()) + b"\x68"
+        self.assertTrue(check(tx(bad), sender=encode("kaspatest", 1, key)))

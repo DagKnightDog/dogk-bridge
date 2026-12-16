@@ -48,7 +48,7 @@ const KEY_ENV: &str = "DOGK_ISSUER_KEY_FILE";
 const REQUEST_FORMAT: &str = "dogk-genesis-request/1";
 const RESULT_FORMAT: &str = "dogk-genesis/1";
 const NETWORK: &str = "testnet-10";
-const MIN_FEERATE: u64 = 1;
+const MIN_FEERATE: u64 = 100;
 
 fn gate_for(network: &str) -> Option<(&'static str, GateParams)> {
     match network {
@@ -655,9 +655,9 @@ fn self_test() {
     assert!(build(&harness, &mainnet, TEST_ISSUER).is_err(), "mainnet request on testnet rules");
     // The mainnet genesis itself: the exact KRC-20 DOGK supply, judged by mainnet rules.
     let rules = Harness::pinned().with_node(GateParams::mainnet());
-    let real = Request { network: "mainnet".to_string(), feerate: 1, supply: 226_691_327_126_720_000, ..made_up_request(1) };
+    let real = Request { network: "mainnet".to_string(), feerate: 100, supply: 226_691_327_126_720_000, ..made_up_request(100) };
     let result = build(&rules, &real, TEST_ISSUER).unwrap_or_else(|error| panic!("mainnet genesis: {error}"));
-    println!("  mainnet genesis at fee rate 1: fees {}, reserve {}", result["fees"], result["reserve"]["amount"]);
+    println!("  mainnet genesis at fee rate 100: fees {}, reserve {}", result["fees"], result["reserve"]["amount"]);
 }
 
 #[test]

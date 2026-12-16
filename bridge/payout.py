@@ -45,12 +45,12 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from .kaspa_address import AddressError, PREFIXES, decode, p2pk_script_hex, x_only_owner
+from .kaspa_address import AddressError, PREFIXES, decode, owner_of, p2pk_script_hex, x_only_owner
 
 STATE_FORMAT = "dogk-reserve/1"
 REQUEST_FORMAT = "dogk-payout-request/1"
 RESULT_FORMAT = "dogk-payout/1"
-MIN_FEERATE = 100
+MIN_FEERATE = 100  # sompi per gram: the least a node relays for, mainnet and testnet alike
 HARD_FEE_CAP = 2 * 100_000_000
 HISTORY_KEEP = 50
 TEST_NAME = "a_payout_is_built_and_judged_by_the_node_rules"
@@ -162,7 +162,7 @@ def init_state(path: Path, network: str, covenant_id: str, reserve: dict) -> dic
 
 
 def make_request(cfg: PayoutConfig, state: dict, payer: dict, recipient: bytes, amount: int,
-                 burn_txid: str, feerate: int) -> dict:
+                 burn_txid: str, feerate: int, scheme: str = "schnorr") -> dict:
     r = state["reserve"]
     return {
         "format": REQUEST_FORMAT,
@@ -175,6 +175,7 @@ def make_request(cfg: PayoutConfig, state: dict, payer: dict, recipient: bytes, 
         "reserve": {k: r[k] for k in ("transaction_id", "index", "value", "amount")},
         "payer": {k: payer[k] for k in ("transaction_id", "index", "value")},
         "recipient": recipient.hex(),
+        "recipient_scheme": scheme,
         "amount": amount,
     }
 
@@ -193,6 +194,7 @@ def check_result(result: dict, request: dict, state: dict, issuer_x_only: bytes)
     need(result.get("covenant_id") == request["covenant_id"], "covenant id")
     need(result.get("issuer") == issuer_x_only.hex(), "issuer key")
     need(result.get("recipient") == request["recipient"], "recipient")
+    need(result.get("recipient_scheme") == request.get("recipient_scheme", "schnorr"), "recipient scheme")
     need(result.get("amount") == request["amount"], "amount")
     fee = result.get("fee")
     need(isinstance(fee, int) and 0 < fee <= min(request["fee_cap"], HARD_FEE_CAP), "fee within the cap")
@@ -483,7 +485,7 @@ async def pay(cfg: PayoutConfig, node, covenant: str, to: str, amount: int, burn
     if amount <= 0 or amount > state["reserve"]["amount"]:
         raise PayoutError(f"amount {amount} is not payable from a reserve of {state['reserve']['amount']}")
     try:
-        recipient = x_only_owner(to, cfg.network)
+        scheme, recipient = owner_of(to, cfg.network)
     except AddressError as e:
         raise PayoutError(f"cannot pay {to}: {e}") from None
     issuer = x_only_owner(cfg.issuer_address, cfg.network)
@@ -514,7 +516,7 @@ async def pay(cfg: PayoutConfig, node, covenant: str, to: str, amount: int, burn
         raise PayoutError(f"no plain coin of at least {cfg.coin_value + cfg.fee_cap} sompi at the issuer address")
     feerate = choose_feerate(await node.fee_estimate(), cfg.max_feerate)
 
-    request = make_request(cfg, state, payer, recipient, amount, burn_txid, feerate)
+    request = make_request(cfg, state, payer, recipient, amount, burn_txid, feerate, scheme)
     with tempfile.TemporaryDirectory(prefix="dogk-payout-", dir=cfg.state_file.parent) as work:
         result = run_builder(cfg, request, Path(work))
     wrong = check_result(result, request, state, issuer)
