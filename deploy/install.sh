@@ -16,6 +16,11 @@ cp -a "$REPO_DIR/bridge" "$REPO_DIR/deploy" "$REPO_DIR/payout" "$REPO_DIR/config
 # The payout builder runs inside the reference study checkout from the 21 Nov run.
 STUDY=/opt/dogk/kaspa-kcc20-reference-study
 if [ -d "$STUDY/engine/crates/checks/tests" ]; then
+  # The builder reads the KCC-20 reference from beside the study's engine/. On this server it
+  # was cloned next to the study instead, so link it into place.
+  if [ ! -e "$STUDY/kcc20-reference" ] && [ -d /opt/dogk/kcc20-reference ]; then
+    ln -s /opt/dogk/kcc20-reference "$STUDY/kcc20-reference"
+  fi
   cp "$REPO_DIR/payout/dogk_payout.rs" "$STUDY/engine/crates/checks/tests/dogk_payout.rs"
   echo "Building and self-testing the payout builder (first time takes a few minutes)..."
   ( cd "$STUDY/engine" && cargo test --locked -p checks --test dogk_payout -- --nocapture --test-threads=1 2>&1 | tail -n 12 )
