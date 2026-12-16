@@ -9,6 +9,6 @@ state_file = "/var/lib/dogk-bridge/reserve.json"   # created once with: python3 
 issuer_address = "kaspatest:REPLACE-WITH-ISSUER-ADDRESS"
 coin_value = 50000000      # sompi in each KCC-20 coin (0.5 KAS deposit per holder)
 max_feerate = 1000         # sompi per gram; the node's priority estimate is used up to this
-fee_cap = 100000000        # 1 KAS: no single payout may pay more in fees
+fee_cap = 20000000         # 0.2 KAS: no single payout may pay more in fees (deposits cover 0.5 + fee)
 build_timeout = 300
 wait_seconds = 120

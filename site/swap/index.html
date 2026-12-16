@@ -145,14 +145,14 @@
       <p class="note">The swap moves your <b>whole</b> KRC-20 balance. Two KasWare pop-ups, both from this page:</p>
       <ol class="steps" id="steps">
         <li id="s1"><div class="dot">1</div><div><b>Burn your KRC-20 <span class="tk">DOGK</span></b><span>Your full balance, <span class="amtTxt">…</span>, goes to the burn address. Nobody holds a key for it, so these tokens are gone for good.</span></div></li>
-        <li id="s2"><div class="dot">2</div><div><b>Send the 0.5 KAS deposit</b><span>Pays for your new KCC-20 coin on Kaspa L1. It must come from this wallet, in one payment of at least 0.5 KAS.</span></div></li>
+        <li id="s2"><div class="dot">2</div><div><b>Send the 0.7 KAS deposit</b><span>Pays for your new KCC-20 coin on Kaspa L1 and the network fee of your payout. It must come from this wallet, in one payment of at least 0.7 KAS.</span></div></li>
         <li id="s3"><div class="dot">3</div><div><b>Receive KCC-20 DOGK</b><span>The bridge checks both on chain and sends <span class="amtNum">…</span> KCC-20 DOGK to this wallet, usually within a few minutes.</span></div></li>
       </ol>
       <div class="warn hidden" id="closedMsg"></div>
-      <label class="confirm" id="confirmBox"><input type="checkbox" id="agree"> <span>I understand my entire KRC-20 <span class="tk">DOGK</span> balance will be burned permanently, and that I receive the same amount of KCC-20 DOGK in this wallet once the bridge has checked my burn and my 0.5 KAS deposit.</span></label>
+      <label class="confirm" id="confirmBox"><input type="checkbox" id="agree"> <span>I understand my entire KRC-20 <span class="tk">DOGK</span> balance will be burned permanently, and that I receive the same amount of KCC-20 DOGK in this wallet once the bridge has checked my burn and my 0.7 KAS deposit.</span></label>
       <div class="row" style="justify-content:flex-start">
         <button class="btn" id="swapBtn" disabled>Swap my DOGK</button>
-        <button class="btn hidden" id="depositBtn">Send the 0.5 KAS deposit</button>
+        <button class="btn hidden" id="depositBtn">Send the 0.7 KAS deposit</button>
       </div>
       <div id="swapErr" class="err hidden"></div>
       <p class="note" id="swapNote" style="margin-top:14px"></p>
@@ -173,8 +173,8 @@
       <h2>Questions</h2>
       <h3>Is the swap one for one?</h3>
       <p>Yes. Every KRC-20 DOGK you burn becomes one KCC-20 DOGK, paid to the same wallet that burned it. The total KCC-20 supply is 2.27B, matching DOGK's max supply.</p>
-      <h3>Why the 0.5 KAS deposit?</h3>
-      <p>On Kaspa L1 every KCC-20 coin holds a small amount of KAS. Your deposit covers the coin your DOGK arrives in, so the swap costs the project nothing per holder and stays sustainable for the whole year.</p>
+      <h3>Why the 0.7 KAS deposit?</h3>
+      <p>On Kaspa L1 every KCC-20 coin holds a small amount of KAS (0.5 KAS), and sending it costs a network fee. Your deposit covers both, so each swap pays its own way. There is no fee to the project.</p>
       <h3>What if I close the page after burning?</h3>
       <p>Nothing is lost. Come back, connect the same wallet, and this page shows the burn waiting for its deposit with a button to send it. The bridge pays as soon as the deposit arrives.</p>
       <h3>How long is the swap open?</h3>
@@ -217,8 +217,8 @@
     },
   };
   const C = NETWORKS[ACTIVE];
-  const DEPOSIT = 50000000n;          // 0.5 KAS in sompi
-  const MIN_KAS = 80000000n;          // deposit plus room for network fees
+  const DEPOSIT = 70000000n;          // 0.7 KAS in sompi
+  const MIN_KAS = 100000000n;         // deposit plus room for network fees
   const DEC = 8;
 
   const $ = id => document.getElementById(id);
@@ -298,7 +298,7 @@
     return out.sort((a, b) => a.time - b.time);
   }
 
-  // Deposits: this wallet's accepted payments of at least 0.5 KAS to the bridge, all inputs its own.
+  // Deposits: this wallet's accepted payments of at least 0.7 KAS to the bridge, all inputs its own.
   async function readDeposits() {
     const txs = await getJSON(`${C.kaspa}/addresses/${account}/full-transactions?limit=100&resolve_previous_outpoints=light`);
     const out = [];
@@ -345,7 +345,7 @@
     $("swapCount").textContent = String(history.filter(h => h.status !== "rejected").length);
     const label = {
       checking: '<span class="pill p-wait">Checking</span>',
-      deposit: '<span class="pill p-wait">Waiting for 0.5 KAS deposit</span>',
+      deposit: '<span class="pill p-wait">Waiting for 0.7 KAS deposit</span>',
       paying: '<span class="pill p-ok">Burn and deposit received · paid within minutes</span>',
       rejected: '<span class="pill p-wait">Not accepted by Kasplex</span>',
     };
@@ -371,14 +371,14 @@
     show("confirmBox", !waiting);
     if (waiting) {
       setStep(2);
-      $("swapNote").textContent = `Your burn of ${fmt(waiting.amount)} ${C.tick} is waiting for its 0.5 KAS deposit.`;
+      $("swapNote").textContent = `Your burn of ${fmt(waiting.amount)} ${C.tick} is waiting for its 0.7 KAS deposit.`;
       return;
     }
     setStep(0);
     let why = "";
     if (closed) why = closed;
     else if (krc === 0n) why = `This wallet has no KRC-20 ${C.tick} to swap.`;
-    else if (kas < MIN_KAS) why = `You need at least ${fmt(MIN_KAS)} KAS in this wallet: 0.5 KAS for the deposit plus network fees.`;
+    else if (kas < MIN_KAS) why = `You need at least ${fmt(MIN_KAS)} KAS in this wallet: 0.7 KAS for the deposit plus network fees.`;
     $("swapNote").textContent = why;
     $("swapBtn").disabled = !!why || !$("agree").checked;
   }
@@ -395,7 +395,7 @@
       const op = JSON.stringify({ p: "krc-20", op: "transfer", tick: C.tick, amt: krc.toString(), to: C.burn });
       const res = await window.kasware.signKRC20Transaction(op, 4, C.burn);
       const burnId = (typeof res === "string" ? JSON.parse(res) : res).revealId;
-      $("swapNote").textContent = `Burn sent (${burnId.slice(0, 10)}…). Now approve the 0.5 KAS deposit in KasWare…`;
+      $("swapNote").textContent = `Burn sent (${burnId.slice(0, 10)}…). Now approve the 0.7 KAS deposit in KasWare…`;
       setStep(2);
       await deposit(true);
     } catch (e) {
@@ -407,7 +407,7 @@
   async function deposit(inline = false) {
     fail("swapErr", "");
     try {
-      if (!inline) { $("swapNote").textContent = "Approve the 0.5 KAS deposit in KasWare…"; setStep(2); }
+      if (!inline) { $("swapNote").textContent = "Approve the 0.7 KAS deposit in KasWare…"; setStep(2); }
       await window.kasware.sendKaspa(C.bridge, Number(DEPOSIT));
       setStep(3);
       $("swapNote").textContent = "Done on your side. The bridge waits about two minutes for both to settle, then pays your KCC-20 DOGK. This page updates by itself.";

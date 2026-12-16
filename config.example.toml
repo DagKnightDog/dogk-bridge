@@ -33,4 +33,4 @@ decimals = 8
 mint_allowance = 227000000000000000           # 2.27B DOGK x 10^8
 opens_at = 1767225600                        # unix time the swap opens
 closes_at = 1798761600                       # one year later
-deposit_sompi = 50000000                     # 0.5 KAS deposit per swap (pays the holder's new coin)
+deposit_sompi = 70000000                     # 0.7 KAS per swap: the holder's new coin (0.5) and the payout fee
