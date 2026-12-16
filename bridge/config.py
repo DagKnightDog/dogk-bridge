@@ -38,7 +38,8 @@ class Config:
     mint_command: tuple[str, ...]      # external minter, see minter.py
     alert_webhook: str | None = None
     deposit_address: str | None = None   # where holders send the deposit (the issuer address)
-    deposit_api: str | None = None       # Kaspa REST API base, e.g. https://api.kaspa.org
+    kaspa_api: str | None = None         # Kaspa REST API base: each burn is checked on chain
+                                         # through it, and deposits are read from it
     extra: dict = field(default_factory=dict)
 
 
@@ -77,7 +78,7 @@ def load(path: str | Path) -> Config:
             mint_command=tuple(bridge["mint_command"]),
             alert_webhook=bridge.get("alert_webhook") or None,
             deposit_address=bridge.get("deposit_address") or None,
-            deposit_api=(bridge.get("deposit_api") or "").rstrip("/") or None,
+            kaspa_api=(bridge.get("kaspa_api") or "").rstrip("/") or None,
         )
     except KeyError as e:
         raise ConfigError(f"missing config key: {e}") from e
@@ -88,8 +89,10 @@ def load(path: str | Path) -> Config:
 def validate(cfg: Config) -> None:
     if cfg.network not in ("mainnet", "testnet-10"):
         raise ConfigError("network must be 'mainnet' or 'testnet-10'")
-    if len(cfg.indexers) < 2:
-        raise ConfigError("at least two independent indexers are required for cross-checking")
+    if len(cfg.indexers) < 1:
+        raise ConfigError("at least one KRC-20 indexer is required")
+    if not (cfg.kaspa_api or "").startswith("https://"):
+        raise ConfigError("kaspa_api (https://...) is required: every burn is checked on chain through it")
     if not cfg.routes:
         raise ConfigError("no token routes configured")
     ticks = [r.tick for r in cfg.routes]
@@ -109,7 +112,5 @@ def validate(cfg: Config) -> None:
         prefix = "kaspa:" if cfg.network == "mainnet" else "kaspatest:"
         if not (cfg.deposit_address or "").startswith(prefix):
             raise ConfigError(f"deposits are on: deposit_address must start with {prefix}")
-        if not (cfg.deposit_api or "").startswith("https://"):
-            raise ConfigError("deposits are on: deposit_api must be an https:// URL")
     if not cfg.mint_command:
         raise ConfigError("mint_command is empty")

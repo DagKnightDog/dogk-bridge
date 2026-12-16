@@ -10,7 +10,7 @@ Expected API shape (Kasplex v1):
                     "from": "kaspa:...", "to": "kaspa:...",
                     "hashRev": "<txid>", "opAccept": "1", "opError": "",
                     "opScore": "...", "mtsAdd": "<ms>"} ...]}
-VERIFY these field names against the live testnet API before mainnet.
+Field names checked against tn10api.kasplex.org on 16 Dec 2026.
 """
 
 from __future__ import annotations

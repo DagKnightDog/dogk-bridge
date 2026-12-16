@@ -51,8 +51,6 @@ KRC-20 token can be added as another `[[route]]` in the config.
       deposit pays for one burn (bridge/deposits.py, Kaspa REST API)
 - [x] Service runs the payout as its own user with its own Kaspa SDK
       (/opt/dogk-bridge/venv); the installer hands the data folder to that user
-- [ ] Start the service on testnet (needs the burn address and the second
-      indexer from the next step)
 - [ ] Token name, ticker, decimals and logo on chain (KCC-23): a version-1
       "preparation" transaction whose payload is 0x00 + JSON
       {"name", "symbol": "DOGK", "decimals": 8, "image", "image_hash"}
@@ -66,9 +64,17 @@ KRC-20 token can be added as another `[[route]]` in the config.
       9749b6d9…99c5a57 of 1,000 DOGK to a KasWare testnet wallet
 - [ ] Decide who funds the small KAS deposit each new KCC-20 coin needs (design
       doc: the holder pays about 0.5 KAS as part of the swap)
-- [ ] Choose and verify a second independent KRC-20 indexer, and confirm the
-      response field names in `bridge/indexer.py` against live testnet
-- [ ] Deploy a test KCC-20 DOGK with the full 2.27B minter allowance on testnet
+- [x] Kasplex field names checked against live testnet (16 Dec 2026)
+- [x] Second check, independent of any KRC-20 indexer: every burn is read
+      straight from the chain (bridge/l1verify.py) and must be exactly the
+      standard signed Kasplex transfer by the sender, to the burn address, of
+      the burned amount. This closes the September 2026 forged-transfer hole
+      (an extra opcode that flipped a failed signature check). A mismatch pauses
+- [x] Burn address with no possible owner (tools/burn_address.py):
+      mainnet kaspa:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxuf7f87j83
+      testnet kaspatest:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxugc0u3vk4
+- [ ] Test burn on testnet (KRC-20 DOGK does not exist there; the test route
+      uses the open-mint testnet token TFMVV)
 - [ ] Swap page on dagknightdog.com (connect KasWare, burn full balance, receipt)
 - [ ] End-to-end testnet runs, including attack cases
 - [ ] Independent review of the minter setup and bridge code

@@ -32,7 +32,7 @@ class DepositBridge:
         self.tmp = tempfile.TemporaryDirectory()
         db = os.path.join(self.tmp.name, "b.sqlite")
         self.cfg = replace(config(db, [route(deposit_sompi=need)]), deposit_address=DEP_ADDR,
-                           deposit_api="https://api-tn10.kaspa.org")
+                           kaspa_api="https://api-tn10.kaspa.org")
         self.ledger = Ledger(db)
         self.source = FakeDeposits(deposits)
         self.minter = FakeMinter()

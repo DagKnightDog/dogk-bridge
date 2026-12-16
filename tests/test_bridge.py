@@ -202,14 +202,17 @@ class MinterTests(unittest.TestCase):
 
 
 class ConfigTests(unittest.TestCase):
-    def test_needs_two_indexers(self):
-        cfg = config("/tmp/x.sqlite")
-        bad = Config(**{**cfg.__dict__, "indexers": cfg.indexers[:1]})
+    def test_needs_an_indexer_and_the_on_chain_check(self):
+        cfg = Config(**{**config("/tmp/x.sqlite").__dict__, "kaspa_api": "https://api-tn10.kaspa.org"})
+        validate(Config(**{**cfg.__dict__, "indexers": cfg.indexers[:1]}))
         with self.assertRaises(ConfigError):
-            validate(bad)
+            validate(Config(**{**cfg.__dict__, "indexers": ()}))
+        with self.assertRaises(ConfigError):
+            validate(Config(**{**cfg.__dict__, "kaspa_api": None}))
 
     def test_burn_address_network(self):
         cfg = config("/tmp/x.sqlite", [route(burn_address="kaspa:mainnetaddr")])
+        cfg = Config(**{**cfg.__dict__, "kaspa_api": "https://api-tn10.kaspa.org"})
         with self.assertRaises(ConfigError):
             validate(cfg)
 

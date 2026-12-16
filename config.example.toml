@@ -13,23 +13,21 @@ alert_webhook = ""                           # optional: Telegram/Discord webhoo
 # Holders send their KAS deposit here before (or after) burning; the bridge pays a burn only
 # once a deposit from the same address has arrived. Use the issuer (bridge) address.
 deposit_address = "kaspatest:qrpmemymep628gslmdlrg8f5a3apufxenfeyc80reky7sln3zxt0jagj842pf"
-deposit_api = "https://api-tn10.kaspa.org"         # mainnet: https://api.kaspa.org
+kaspa_api = "https://api-tn10.kaspa.org"           # mainnet: https://api.kaspa.org
 
-# Two independent indexers are required. A burn only counts if both agree.
-# VERIFY both URLs and response fields against live testnet before mainnet.
+# The KRC-20 indexer that applies the token rules (balances). Every burn it reports is also
+# checked by the bridge itself straight from the chain through kaspa_api (bridge/l1verify.py);
+# a second [[indexer]] may be added and must then agree too.
 [[indexer]]
 name = "kasplex"
 base_url = "https://tn10api.kasplex.org"      # mainnet: https://api.kasplex.org
-
-[[indexer]]
-name = "second-indexer"
-base_url = "https://REPLACE-WITH-SECOND-INDEPENDENT-KRC20-API"
 
 # One [[route]] per token. DOGK first; other KRC-20 projects can be added later
 # with their own burn address, KCC-20 covenant and allowance.
 [[route]]
 tick = "DOGK"
-burn_address = "kaspatest:REPLACE-WITH-BURN-ADDRESS"
+# Provably unspendable (tools/burn_address.py). Mainnet: kaspa:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxuf7f87j83
+burn_address = "kaspatest:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxugc0u3vk4"
 kcc20_covenant_id = "fdbda302b2774fe6c980b32f38ec9f10405ef2ae328050ed335364014d750b45"   # testnet DOGK, 16 Dec
 decimals = 8
 mint_allowance = 227000000000000000           # 2.27B DOGK x 10^8

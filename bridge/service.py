@@ -6,7 +6,9 @@ Safety rules, in order of importance:
  2. Total minted never exceeds total burned, or the route's mint allowance.
     If either would be broken, the bridge pauses itself.
  3. A burn only counts if every indexer agrees on it, it was accepted, it
-    is older than the confirmation delay, and it falls inside the swap window.
+    is older than the confirmation delay, and it falls inside the swap window,
+    and the bridge's own on-chain check (l1verify) confirms the transfer
+    exists and was signed by the sender. A failed on-chain check pauses.
  4. Tokens always go back to the address that burned.
  5. When a route asks for a deposit, a burn is only paid once one KAS deposit
     from the same address is tied to it; a deposit is tied to one burn only.
@@ -20,6 +22,7 @@ from typing import Callable
 
 from .config import Config, TokenRoute
 from .deposits import DepositError
+from .l1verify import BAD, OK
 from .indexer import Burn, Indexer, IndexerError, cross_check
 from .ledger import Ledger
 from .minter import Minter
@@ -40,6 +43,7 @@ class Bridge:
         alert: Callable[[str], None],
         clock: Callable[[], float] = time.time,
         deposits=None,
+        verifier=None,
     ):
         self.cfg = cfg
         self.ledger = ledger
@@ -48,6 +52,7 @@ class Bridge:
         self.alert = alert
         self.clock = clock
         self.deposits = deposits
+        self.verifier = verifier
 
     # ------------------------------------------------------------------ start
     def startup(self) -> None:
@@ -110,6 +115,17 @@ class Bridge:
         for b in agreed:
             if not self._eligible(route, b, now):
                 continue
+            if self.ledger.get(b.txid) is not None:
+                continue
+            if self.verifier is not None:
+                status, why = self.verifier.verify(b, route.burn_address)
+                if status == BAD:
+                    self.ledger.pause(f"on-chain check failed for burn {b.txid}: {why}")
+                    self.alert(f"PAUSED: indexer reports burn {b.txid} but the chain says: {why}")
+                    continue
+                if status != OK:
+                    log.info("burn %s not checkable on chain yet: %s", b.txid, why)
+                    continue
             if self.ledger.record(b):
                 new += 1
                 log.info("burn verified %s %s %s from %s", b.txid, b.amount, b.tick, b.sender)
