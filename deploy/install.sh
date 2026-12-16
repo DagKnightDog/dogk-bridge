@@ -36,6 +36,20 @@ for l in sys.stdin:
 else
   echo "NOTE: $STUDY not found; the payout builder was not installed."
 fi
+# Python environment of the service, with the pinned Kaspa SDK (same hashes as the 21 Nov run).
+if [ ! -x /opt/dogk-bridge/venv/bin/python ]; then
+  python3 -m venv /opt/dogk-bridge/venv
+fi
+if ! /opt/dogk-bridge/venv/bin/python -c "import kaspa" 2>/dev/null; then
+  /opt/dogk-bridge/venv/bin/pip install -q --require-hashes -r "$STUDY/requirements.txt"
+fi
+/opt/dogk-bridge/venv/bin/python -c "import kaspa; print('Kaspa SDK ready in /opt/dogk-bridge/venv')"
+
+# Everything in the data folder belongs to the service user (state files made as root included).
+chown -R dogk-bridge:dogk-bridge /var/lib/dogk-bridge
+chmod 700 /var/lib/dogk-bridge
+[ -f /var/lib/dogk-bridge/issuer.key ] && chmod 600 /var/lib/dogk-bridge/issuer.key
+
 if [ ! -f /etc/dogk-bridge/payout.toml ]; then
   cp "$REPO_DIR/payout/payout.example.toml" /etc/dogk-bridge/payout.toml
   echo "Created /etc/dogk-bridge/payout.toml: fill it in."
@@ -48,5 +62,5 @@ fi
 
 cp /opt/dogk-bridge/deploy/dogk-bridge.service /etc/systemd/system/dogk-bridge.service
 systemctl daemon-reload
-echo "Installed. Test with:  sudo -u dogk-bridge python3 -m bridge --config /etc/dogk-bridge/config.toml once"
+echo "Installed. Test with:  cd /opt/dogk-bridge && sudo -u dogk-bridge venv/bin/python -m bridge --config /etc/dogk-bridge/config.toml once"
 echo "(run from /opt/dogk-bridge). Start with: systemctl enable --now dogk-bridge"

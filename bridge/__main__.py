@@ -18,6 +18,7 @@ import sys
 
 from . import config as config_mod
 from .alerts import Alerter
+from .deposits import KaspaRestDeposits
 from .indexer import KasplexIndexer
 from .ledger import Ledger
 from .minter import CommandMinter
@@ -28,7 +29,9 @@ def build(cfg_path: str) -> tuple[Bridge, Ledger]:
     cfg = config_mod.load(cfg_path)
     ledger = Ledger(cfg.db_path)
     indexers = [KasplexIndexer(i.name, i.base_url) for i in cfg.indexers]
-    bridge = Bridge(cfg, ledger, indexers, CommandMinter(cfg.mint_command), Alerter(cfg.alert_webhook))
+    deposits = KaspaRestDeposits(cfg.deposit_api) if cfg.deposit_api else None
+    bridge = Bridge(cfg, ledger, indexers, CommandMinter(cfg.mint_command), Alerter(cfg.alert_webhook),
+                    deposits=deposits)
     return bridge, ledger
 
 

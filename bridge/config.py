@@ -24,6 +24,7 @@ class TokenRoute:
     mint_allowance: int       # max total ever minted, in smallest units
     opens_at: int             # unix seconds; burns before this are ignored
     closes_at: int            # unix seconds; burns after this are ignored
+    deposit_sompi: int = 0    # KAS (sompi) the holder must send first; 0 = no deposit needed
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,8 @@ class Config:
     routes: tuple[TokenRoute, ...]
     mint_command: tuple[str, ...]      # external minter, see minter.py
     alert_webhook: str | None = None
+    deposit_address: str | None = None   # where holders send the deposit (the issuer address)
+    deposit_api: str | None = None       # Kaspa REST API base, e.g. https://api.kaspa.org
     extra: dict = field(default_factory=dict)
 
 
@@ -60,6 +63,7 @@ def load(path: str | Path) -> Config:
                 mint_allowance=int(r["mint_allowance"]),
                 opens_at=int(r["opens_at"]),
                 closes_at=int(r["closes_at"]),
+                deposit_sompi=int(r.get("deposit_sompi", 0)),
             )
             for r in raw["route"]
         )
@@ -72,6 +76,8 @@ def load(path: str | Path) -> Config:
             routes=routes,
             mint_command=tuple(bridge["mint_command"]),
             alert_webhook=bridge.get("alert_webhook") or None,
+            deposit_address=bridge.get("deposit_address") or None,
+            deposit_api=(bridge.get("deposit_api") or "").rstrip("/") or None,
         )
     except KeyError as e:
         raise ConfigError(f"missing config key: {e}") from e
@@ -97,5 +103,13 @@ def validate(cfg: Config) -> None:
         prefix = "kaspa:" if cfg.network == "mainnet" else "kaspatest:"
         if not r.burn_address.startswith(prefix):
             raise ConfigError(f"{r.tick}: burn_address must start with {prefix}")
+    if any(r.deposit_sompi < 0 for r in cfg.routes):
+        raise ConfigError("deposit_sompi cannot be negative")
+    if any(r.deposit_sompi > 0 for r in cfg.routes):
+        prefix = "kaspa:" if cfg.network == "mainnet" else "kaspatest:"
+        if not (cfg.deposit_address or "").startswith(prefix):
+            raise ConfigError(f"deposits are on: deposit_address must start with {prefix}")
+        if not (cfg.deposit_api or "").startswith("https://"):
+            raise ConfigError("deposits are on: deposit_api must be an https:// URL")
     if not cfg.mint_command:
         raise ConfigError("mint_command is empty")

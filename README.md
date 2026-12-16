@@ -46,8 +46,13 @@ KRC-20 token can be added as another `[[route]]` in the config.
 - [x] First real payout on testnet (16 Dec 2026): 1,000 test DOGK from the
       21 Nov reserve to a KasWare testnet wallet, transaction
       a518886d08f241d16756c559dce765324125f25bcc0374d35487289a2d110aba
-- [ ] Run the payout as the bridge's own user (it needs the kaspa SDK that
-      /root/venv holds today) and connect it to the running bridge service
+- [x] Holder deposit: a burn is paid only once a KAS deposit (deposit_sompi,
+      0.5 KAS) from the same address has reached the bridge address; one
+      deposit pays for one burn (bridge/deposits.py, Kaspa REST API)
+- [x] Service runs the payout as its own user with its own Kaspa SDK
+      (/opt/dogk-bridge/venv); the installer hands the data folder to that user
+- [ ] Start the service on testnet (needs the burn address and the second
+      indexer from the next step)
 - [ ] Token name, ticker, decimals and logo on chain (KCC-23): a version-1
       "preparation" transaction whose payload is 0x00 + JSON
       {"name", "symbol": "DOGK", "decimals": 8, "image", "image_hash"}

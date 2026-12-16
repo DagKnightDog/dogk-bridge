@@ -34,6 +34,15 @@ CREATE TABLE IF NOT EXISTS burns (
     updated_at  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS burns_status ON burns(status);
+CREATE TABLE IF NOT EXISTS deposits (
+    txid        TEXT PRIMARY KEY,
+    sender      TEXT NOT NULL,
+    amount      INTEGER NOT NULL CHECK (amount > 0),
+    received_at INTEGER NOT NULL,
+    claimed_by  TEXT UNIQUE REFERENCES burns(burn_txid),
+    created_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS deposits_sender ON deposits(sender, claimed_by);
 CREATE TABLE IF NOT EXISTS state (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -48,6 +57,9 @@ class Ledger:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
+        columns = {r["name"] for r in self.db.execute("PRAGMA table_info(burns)")}
+        if "deposit_txid" not in columns:
+            self.db.execute("ALTER TABLE burns ADD COLUMN deposit_txid TEXT")
 
     @contextmanager
     def tx(self):
@@ -113,6 +125,38 @@ class Ledger:
         for r in rows:
             self.mark_needs_review(r["burn_txid"], "service stopped during mint; check chain before resolving")
         return [r["burn_txid"] for r in rows]
+
+    # ---- deposits ---------------------------------------------------------
+    def record_deposit(self, txid: str, sender: str, amount: int, received_at: int) -> bool:
+        cur = self.db.execute(
+            "INSERT OR IGNORE INTO deposits (txid, sender, amount, received_at, created_at) VALUES (?,?,?,?,?)",
+            (txid, sender, amount, received_at, int(time.time())),
+        )
+        return cur.rowcount == 1
+
+    def attach_deposit(self, burn_txid: str, sender: str, min_amount: int) -> str | None:
+        """Ties the oldest unclaimed deposit of `sender` worth at least `min_amount` to the burn.
+        Returns the deposit's txid; the same one again if the burn already has one."""
+        with self.tx():
+            row = self.db.execute("SELECT deposit_txid FROM burns WHERE burn_txid=?", (burn_txid,)).fetchone()
+            if row is None:
+                return None
+            if row["deposit_txid"]:
+                return row["deposit_txid"]
+            dep = self.db.execute(
+                "SELECT txid FROM deposits WHERE sender=? AND claimed_by IS NULL AND amount>=?"
+                " ORDER BY received_at, txid LIMIT 1",
+                (sender, min_amount),
+            ).fetchone()
+            if dep is None:
+                return None
+            self.db.execute("UPDATE deposits SET claimed_by=? WHERE txid=? AND claimed_by IS NULL", (burn_txid, dep["txid"]))
+            self.db.execute("UPDATE burns SET deposit_txid=?, updated_at=? WHERE burn_txid=?",
+                            (dep["txid"], int(time.time()), burn_txid))
+            return dep["txid"]
+
+    def unclaimed_deposits(self) -> list[sqlite3.Row]:
+        return self.db.execute("SELECT * FROM deposits WHERE claimed_by IS NULL ORDER BY received_at").fetchall()
 
     # ---- totals -----------------------------------------------------------
     def totals(self, tick: str) -> dict[str, int]:

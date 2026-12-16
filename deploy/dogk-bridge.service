@@ -7,7 +7,7 @@ Wants=network-online.target
 User=dogk-bridge
 Group=dogk-bridge
 WorkingDirectory=/opt/dogk-bridge
-ExecStart=/usr/bin/python3 -m bridge --config /etc/dogk-bridge/config.toml run
+ExecStart=/opt/dogk-bridge/venv/bin/python -m bridge --config /etc/dogk-bridge/config.toml run
 Restart=always
 RestartSec=10
 # Hardening: the service only needs its own data folder.

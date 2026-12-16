@@ -8,6 +8,8 @@ Safety rules, in order of importance:
  3. A burn only counts if every indexer agrees on it, it was accepted, it
     is older than the confirmation delay, and it falls inside the swap window.
  4. Tokens always go back to the address that burned.
+ 5. When a route asks for a deposit, a burn is only paid once one KAS deposit
+    from the same address is tied to it; a deposit is tied to one burn only.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ import time
 from typing import Callable
 
 from .config import Config, TokenRoute
+from .deposits import DepositError
 from .indexer import Burn, Indexer, IndexerError, cross_check
 from .ledger import Ledger
 from .minter import Minter
@@ -36,6 +39,7 @@ class Bridge:
         minter: Minter,
         alert: Callable[[str], None],
         clock: Callable[[], float] = time.time,
+        deposits=None,
     ):
         self.cfg = cfg
         self.ledger = ledger
@@ -43,6 +47,7 @@ class Bridge:
         self.minter = minter
         self.alert = alert
         self.clock = clock
+        self.deposits = deposits
 
     # ------------------------------------------------------------------ start
     def startup(self) -> None:
@@ -54,7 +59,8 @@ class Bridge:
     # ------------------------------------------------------------------ cycle
     def run_once(self) -> dict:
         """One poll: discover + verify burns for every route, then mint."""
-        summary = {"new_burns": 0, "minted": 0, "paused": None}
+        summary = {"new_burns": 0, "new_deposits": 0, "minted": 0, "waiting_deposit": 0, "paused": None}
+        summary["new_deposits"] = self._discover_deposits()
         for route in self.cfg.routes:
             summary["new_burns"] += self._discover(route)
         reason = self.ledger.paused()
@@ -64,7 +70,9 @@ class Bridge:
         for route in self.cfg.routes:
             if not self._invariants_ok(route):
                 break
-            summary["minted"] += self._mint_pending(route)
+            minted, waiting = self._mint_pending(route)
+            summary["minted"] += minted
+            summary["waiting_deposit"] += waiting
         summary["paused"] = self.ledger.paused()
         return summary
 
@@ -73,7 +81,7 @@ class Bridge:
         while True:
             try:
                 s = self.run_once()
-                if s["new_burns"] or s["minted"]:
+                if s["new_burns"] or s["minted"] or s["new_deposits"]:
                     log.info("cycle: %s", s)
             except Exception as e:  # keep running; repeated errors will alert
                 log.exception("cycle failed")
@@ -107,6 +115,25 @@ class Bridge:
                 log.info("burn verified %s %s %s from %s", b.txid, b.amount, b.tick, b.sender)
         return new
 
+    def _discover_deposits(self) -> int:
+        if self.deposits is None or not any(r.deposit_sompi > 0 for r in self.cfg.routes):
+            return 0
+        since = min(r.opens_at for r in self.cfg.routes if r.deposit_sompi > 0)
+        try:
+            found = self.deposits.deposits_to(self.cfg.deposit_address, since)
+        except DepositError as e:
+            log.warning("deposits unavailable: %s", e)
+            return 0
+        now = self.clock()
+        new = 0
+        for d in found:
+            if now - d.timestamp < self.cfg.confirm_seconds:
+                continue  # too fresh; a later poll records it
+            if self.ledger.record_deposit(d.txid, d.sender, d.amount, d.timestamp):
+                new += 1
+                log.info("deposit %s of %s sompi from %s", d.txid, d.amount, d.sender)
+        return new
+
     def _eligible(self, route: TokenRoute, b: Burn, now: float) -> bool:
         if b.tick != route.tick or not b.accepted:
             return False
@@ -135,8 +162,8 @@ class Bridge:
         return True
 
     # ------------------------------------------------------------------- mint
-    def _mint_pending(self, route: TokenRoute) -> int:
-        done = 0
+    def _mint_pending(self, route: TokenRoute) -> tuple[int, int]:
+        done = waiting = 0
         for row in self.ledger.pending(route.tick):
             if self.ledger.paused():
                 break
@@ -148,6 +175,10 @@ class Bridge:
             if row["attempts"] >= 5:
                 self.ledger.mark_needs_review(row["burn_txid"], "5 failed attempts")
                 self.alert(f"burn {row['burn_txid']} failed 5 times; needs review")
+                continue
+            if route.deposit_sompi > 0 and not self.ledger.attach_deposit(
+                    row["burn_txid"], row["sender"], route.deposit_sompi):
+                waiting += 1  # paid once the holder's deposit arrives
                 continue
             if not self.ledger.claim_for_mint(row["burn_txid"]):
                 continue
@@ -164,4 +195,4 @@ class Bridge:
                 self.ledger.pause(f"unknown mint outcome for {row['burn_txid']}")
                 self.alert(f"PAUSED: unknown mint outcome for burn {row['burn_txid']}: {res.error}")
                 break
-        return done
+        return done, waiting

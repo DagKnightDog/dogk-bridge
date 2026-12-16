@@ -8,8 +8,12 @@ poll_seconds = 20
 confirm_seconds = 120                        # wait 2 min after a burn before minting
 # Pays each burn out of the KCC-20 bridge reserve (bridge/payout.py, which runs
 # the compiled builder from payout/dogk_payout.rs). Runs as the dogk-bridge user.
-mint_command = ["/usr/bin/python3", "-m", "bridge.payout", "--config", "/etc/dogk-bridge/payout.toml"]
+mint_command = ["/opt/dogk-bridge/venv/bin/python", "-m", "bridge.payout", "--config", "/etc/dogk-bridge/payout.toml"]
 alert_webhook = ""                           # optional: Telegram/Discord webhook URL
+# Holders send their KAS deposit here before (or after) burning; the bridge pays a burn only
+# once a deposit from the same address has arrived. Use the issuer (bridge) address.
+deposit_address = "kaspatest:qrpmemymep628gslmdlrg8f5a3apufxenfeyc80reky7sln3zxt0jagj842pf"
+deposit_api = "https://api-tn10.kaspa.org"         # mainnet: https://api.kaspa.org
 
 # Two independent indexers are required. A burn only counts if both agree.
 # VERIFY both URLs and response fields against live testnet before mainnet.
@@ -26,8 +30,9 @@ base_url = "https://REPLACE-WITH-SECOND-INDEPENDENT-KRC20-API"
 [[route]]
 tick = "DOGK"
 burn_address = "kaspatest:REPLACE-WITH-BURN-ADDRESS"
-kcc20_covenant_id = "REPLACE-WITH-TESTNET-KCC20-COVENANT-ID"
+kcc20_covenant_id = "fdbda302b2774fe6c980b32f38ec9f10405ef2ae328050ed335364014d750b45"   # testnet DOGK, 16 Dec
 decimals = 8
 mint_allowance = 227000000000000000           # 2.27B DOGK x 10^8
 opens_at = 1767225600                        # unix time the swap opens
 closes_at = 1798761600                       # one year later
+deposit_sompi = 50000000                     # 0.5 KAS deposit per swap (pays the holder's new coin)
