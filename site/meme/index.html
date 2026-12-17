@@ -103,6 +103,7 @@
     header.site .ndrop-t span { display:none; }
     footer.site .foot { grid-template-columns:1fr 1fr; }
   }
+  .lang-sw{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid rgba(73,234,203,.35);border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;color:#eafffa;white-space:nowrap}.lang-sw:hover{border-color:#49EACB;background:rgba(73,234,203,.08)}@media (max-width:860px){.lang-sw{margin-left:auto;padding:6px 10px}.lang-sw + .btn{display:none}}
   .hidden { display:none !important; }
   .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--accent); color:#032423; font-weight:700; padding:12px 20px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.4); opacity:0; transition:opacity .25s; pointer-events:none; z-index:10; }
   .toast.show { opacity:1; }
@@ -112,6 +113,9 @@
     .intro h1 { font-size:38px; }
   }
 </style>
+<link rel="alternate" hreflang="en" href="https://dagknightdog.com/meme/">
+<link rel="alternate" hreflang="zh-CN" href="https://dagknightdog.com/zh/meme/">
+<link rel="alternate" hreflang="x-default" href="https://dagknightdog.com/meme/">
 </head>
 <body>
 <header class="site">
@@ -127,6 +131,7 @@
       <div class="ndrop"><a class="ndrop-t" href="/nfts/">NFTs <span aria-hidden="true">▾</span></a><div class="ndrop-m"><a href="/nfts/">Collection</a><a href="/nfts/rarity/">Rarity</a><a href="/nfts/dex/">NFT Dex</a></div></div>
       <a href="/#buy">Where to Buy</a>
     </nav>
+    <a class="lang-sw" href="/zh/meme/" hreflang="zh-CN" lang="zh-CN">中文</a>
     <a class="btn btn-pri" href="https://kaspa.com/tokens/marketplace/token/DOGK" target="_blank" rel="noopener">Buy $DOGK</a>
     <button class="menu" aria-label="Menu" aria-expanded="false" onclick="var l=document.getElementById('links');var o=l.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
   </div>
