@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>将 KRC-20 DOGK 兑换为 KCC-20 | DagKnight Dog</title>
+<meta name="description" content="将你的 KRC-20 DOGK 一比一兑换为等量的 KCC-20 DOGK，直接发送到你的 KasWare 钱包。">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04201f; --bg2: #032423; --card: #0a3331; --line: rgba(234,255,250,.10);
+    --text: #eafffa; --muted: #9cc7bf; --accent: #49eacb; --gold: #f6c453; --red: #ff8a7a;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Inter, system-ui, sans-serif; }
+  a { color: var(--accent); }
+  h1, h2, h3 { font-family: "Bricolage Grotesque", Inter, sans-serif; line-height: 1.1; margin: 0; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .preview { background: var(--gold); color: #2a1d00; text-align: center; font-weight: 600; font-size: 14px; padding: 8px 16px; }
+  .hero { padding: 56px 0 28px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; }
+  .eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .hero h1 { font-size: 54px; margin: 12px 0 14px; }
+  .hero p { color: var(--muted); font-size: 18px; margin: 0; max-width: 560px; }
+  .pair { display: flex; align-items: center; gap: 14px; justify-content: center; }
+  .coin { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; text-align: center; min-width: 140px; }
+  .coin b { display: block; font: 800 26px "Bricolage Grotesque", sans-serif; }
+  .coin > span { color: var(--muted); font-size: 13px; }
+  .arrow { color: var(--accent); font: 800 28px "Bricolage Grotesque", sans-serif; }
+  main { padding-bottom: 72px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px; margin-top: 18px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 6px; }
+  .stat { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat small { color: var(--muted); display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .stat b { font: 700 22px "Bricolage Grotesque", sans-serif; word-break: break-all; }
+  button { font: 600 16px Inter, sans-serif; border: 0; border-radius: 999px; padding: 14px 26px; cursor: pointer; }
+  .btn { background: var(--accent); color: #032423; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .addr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--muted); word-break: break-all; }
+  .note { color: var(--muted); font-size: 14px; }
+  .warn { background: rgba(246,196,83,.1); border: 1px solid rgba(246,196,83,.35); border-radius: 14px; padding: 14px 16px; color: #f8dc9a; font-size: 14px; }
+  .err { background: rgba(255,138,122,.1); border: 1px solid rgba(255,138,122,.4); border-radius: 14px; padding: 14px 16px; color: var(--red); font-size: 14px; margin-top: 14px; }
+  .steps { list-style: none; padding: 0; margin: 18px 0 0; }
+  .steps li { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .steps li:first-child { border-top: 0; }
+  .dot { flex: 0 0 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .done .dot { background: var(--accent); border-color: var(--accent); color: #032423; }
+  .active .dot { border-color: var(--accent); color: var(--accent); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(73,234,203,.15); } }
+  .steps b { display: block; }
+  .steps span { color: var(--muted); font-size: 14px; }
+  label.confirm { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-size: 15px; }
+  label.confirm input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th, td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+  .p-ok { background: rgba(73,234,203,.15); color: var(--accent); }
+  .p-wait { background: rgba(246,196,83,.15); color: var(--gold); }
+  .faq h3 { font-size: 18px; margin: 18px 0 6px; }
+  .faq p { color: var(--muted); margin: 0; }
+  /* ---- visuals ---- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chips span { background: rgba(73,234,203,.08); border: 1px solid rgba(73,234,203,.22); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+  .status { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; background: rgba(246,196,83,.10); border: 1px solid rgba(246,196,83,.35); color: #f8dc9a; border-radius: 14px; padding: 10px 16px; font-weight: 600; }
+  .status.open { background: rgba(73,234,203,.10); border-color: rgba(73,234,203,.4); color: var(--accent); }
+  .status i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: blink 1.6s infinite; }
+  .status b { font: 800 20px "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; color: var(--text); }
+  @keyframes blink { 50% { opacity: .25; } }
+  .scene { position: relative; height: 400px; }
+  .scene .glow { position: absolute; inset: 8% 4% 0; background: radial-gradient(closest-side, rgba(73,234,203,.28), transparent 75%); filter: blur(8px); }
+  .scene .hound { position: absolute; left: 50%; bottom: 0; height: 300px; transform: translateX(-50%); filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+  .tokn { position: absolute; top: 6px; width: 128px; text-align: center; }
+  .tokn img { width: 100%; display: block; }
+  .tokn .tag { display: inline-block; margin-top: 6px; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+  .tokn.old { left: 0; animation: bob 4s ease-in-out infinite; }
+  .tokn.old img { filter: grayscale(.85) brightness(.65); }
+  .tokn.old .tag { background: rgba(255,138,122,.14); color: var(--red); }
+  .tokn.new { right: 0; animation: bob 4s ease-in-out infinite -2s; }
+  .tokn.new img { filter: drop-shadow(0 0 22px rgba(73,234,203,.7)); }
+  .tokn.new .tag { background: rgba(73,234,203,.16); color: var(--accent); }
+  .flames { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 2px; }
+  .flames i { width: 14px; height: 24px; border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%; background: linear-gradient(to top, #ff5a36, #ffb347 60%, #ffe08a); opacity: .9; animation: flick .5s ease-in-out infinite alternate; }
+  .flames i:nth-child(2) { height: 32px; animation-delay: -.2s; }
+  .flames i:nth-child(3) { animation-delay: -.35s; }
+  @keyframes flick { to { transform: scaleY(.7) translateY(4px); opacity: .6; } }
+  @keyframes bob { 50% { transform: translateY(-10px); } }
+  .scene svg.arc { position: absolute; left: 92px; right: 92px; top: 30px; width: calc(100% - 184px); height: 70px; overflow: visible; }
+  .scene svg.arc path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 10; animation: dash 1.2s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -36; } }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 22px; position: relative; }
+  .flow .node { position: relative; text-align: center; padding: 0 12px; }
+  .flow .node:not(:last-child)::after { content: ""; position: absolute; top: 34px; left: calc(50% + 40px); right: calc(-50% + 40px); height: 2px; background: repeating-linear-gradient(90deg, rgba(73,234,203,.55) 0 8px, transparent 8px 16px); background-size: 32px 2px; animation: run 1s linear infinite; }
+  @keyframes run { to { background-position: 32px 0; } }
+  .flow .ic { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 20px; display: grid; place-items: center; background: var(--bg2); border: 1px solid var(--line); }
+  .flow .ic svg { width: 34px; height: 34px; }
+  .flow .ic img { width: 52px; }
+  .flow .n1 .ic { color: #ff8a5c; border-color: rgba(255,138,92,.35); }
+  .flow .n2 .ic { color: var(--gold); border-color: rgba(246,196,83,.35); }
+  .flow .n3 .ic { color: #9db8ff; border-color: rgba(157,184,255,.35); }
+  .flow .n4 .ic { border-color: rgba(73,234,203,.45); box-shadow: 0 0 24px rgba(73,234,203,.25); }
+  .flow b { display: block; font-size: 15px; }
+  .flow small { color: var(--muted); font-size: 13px; display: block; margin-top: 4px; }
+  /* ---- site header & footer (same as dagknightdog.com) ---- */
+  header.site, footer.site { --bg2:#062a29; --line:rgba(73,234,203,.18); --teal:#49EACB; --ink:#eafffa; --muted:#9cc7bf; color:var(--ink); font-family:Inter, system-ui, sans-serif; line-height:1.5; }
+  header.site a, footer.site a { color:inherit; }
+  header.site img, footer.site img { max-width:100%; display:block; }
+  header.site .wrap, footer.site .wrap { width:min(1180px, 100% - 32px); max-width:none; margin-inline:auto; padding:0; display:block; height:auto; }
+  header.site { position:sticky; top:0; z-index:20; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); background:rgba(4,32,31,.72); border-bottom:1px solid var(--line); }
+  header.site .nav { display:flex; align-items:center; gap:20px; height:72px; }
+  header.site .brand, footer.site .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:"Bricolage Grotesque", Inter, sans-serif; font-weight:800; font-size:20px; color:var(--ink); }
+  header.site .brand img, footer.site .brand img { width:40px; height:40px; border-radius:0; }
+  header.site .links { display:flex; gap:26px; margin-left:auto; font-weight:600; font-size:15px; }
+  header.site .links a { text-decoration:none; color:var(--muted); margin:0; }
+  header.site .links a:hover { color:var(--ink); }
+  header.site .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 18px; border-radius:14px; font-weight:700; text-decoration:none; background:var(--teal); color:#032423; transition:transform .15s, background .15s; }
+  header.site .btn:hover { transform:translateY(-2px); background:#7ff3dc; }
+  header.site .menu { display:none; margin-left:auto; background:none; border:1px solid var(--line); color:var(--ink); border-radius:12px; width:46px; height:46px; font-size:20px; cursor:pointer; padding:0; }
+  header.site .ndrop { position:relative; display:flex; align-items:center; }
+  header.site .ndrop-t span { font-size:11px; margin-left:3px; }
+  header.site .ndrop-m { display:none; position:absolute; top:100%; left:-14px; min-width:170px; padding:8px; margin-top:10px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; box-shadow:0 16px 40px rgba(0,0,0,.35); flex-direction:column; gap:2px; z-index:30; }
+  header.site .ndrop-m::before { content:""; position:absolute; left:0; right:0; top:-12px; height:12px; }
+  header.site .ndrop:hover .ndrop-m, header.site .ndrop:focus-within .ndrop-m { display:flex; }
+  header.site .ndrop-m a { padding:9px 12px; border-radius:10px; color:var(--muted); }
+  header.site .ndrop-m a:hover { background:rgba(73,234,203,.1); color:var(--ink); }
+  footer.site { border-top:1px solid var(--line); padding:56px 0 36px; margin-top:40px; background:var(--bg2); font-size:16px; }
+  footer.site .foot { display:grid; grid-template-columns:1.4fr 1fr 1fr 1.6fr; gap:32px; }
+  footer.site .foot h4 { margin:0 0 12px; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); font-family:Inter, sans-serif; }
+  footer.site .foot ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  footer.site .foot a { color:var(--muted); text-decoration:none; }
+  footer.site .foot a:hover { color:var(--ink); }
+  footer.site .foot p { color:var(--muted); margin:0; font-size:14.5px; }
+  footer.site .copy { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
+  @media (max-width: 860px) {
+    header.site .links { display:none; position:absolute; top:72px; left:0; right:0; flex-direction:column; gap:0; background:var(--bg2); border-bottom:1px solid var(--line); padding:8px 16px 16px; }
+    header.site .links.open { display:flex; }
+    header.site .links a { padding:12px 0; border-bottom:1px solid var(--line); }
+    header.site .menu { display:block; }
+    header.site .nav .btn { display:none; }
+    header.site .ndrop { flex-direction:column; align-items:stretch; }
+    header.site .ndrop-m { display:flex; position:static; margin:0; padding:0 0 0 14px; background:none; border:0; box-shadow:none; min-width:0; }
+    header.site .ndrop-m::before { display:none; }
+    header.site .ndrop-m a { border-radius:0; padding:12px 0; border-bottom:1px solid var(--line); }
+    header.site .ndrop-t span { display:none; }
+    footer.site .foot { grid-template-columns:1fr 1fr; }
+  }
+  .lang-sw{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid rgba(73,234,203,.35);border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;color:#eafffa;white-space:nowrap}.lang-sw:hover{border-color:#49EACB;background:rgba(73,234,203,.08)}@media (max-width:860px){.lang-sw{margin-left:auto;padding:6px 10px}.lang-sw + .btn{display:none}}
+  .hidden { display: none !important; }
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; padding-top: 36px; }
+    .hero h1 { font-size: 40px; }
+    .scene { height: 320px; max-width: 420px; margin: 0 auto; width: 100%; }
+    .scene .hound { height: 230px; }
+    .tokn { width: 96px; }
+    .flow { grid-template-columns: 1fr 1fr; row-gap: 26px; }
+    .flow .node::after { display: none; }
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="alternate" hreflang="en" href="https://dagknightdog.com/swap/">
+<link rel="alternate" hreflang="zh-CN" href="https://dagknightdog.com/zh/swap/">
+<link rel="alternate" hreflang="x-default" href="https://dagknightdog.com/swap/">
+</head>
+<body>
+<div id="previewBar" class="preview hidden">Testnet preview: this page swaps test tokens on Kaspa testnet-10. Mainnet DOGK swaps open Thursday 17 December 2026.</div>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="/zh/"><img src="/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp" alt="" width="40" height="40">DagKnight Dog</a>
+    <nav class="links" id="links">
+      <a href="/zh/#first">第一只狗</a>
+      <a href="/zh/#bridge">KCC-20 跨链桥</a>
+      <a href="/zh/#story">故事</a>
+      <a href="/zh/#tokenomics">代币经济</a>
+      <a href="/zh/#gallery">图库</a>
+      <a href="/meme/">表情包</a>
+      <div class="ndrop"><a class="ndrop-t" href="/zh/nfts/">NFT <span aria-hidden="true">▾</span></a><div class="ndrop-m"><a href="/zh/nfts/">收藏系列</a><a href="/zh/nfts/rarity/">稀有度</a><a href="/zh/nfts/dex/">NFT 交易所</a></div></div>
+      <a href="/zh/#buy">购买渠道</a>
+    </nav>
+    <a class="lang-sw" href="/swap/" hreflang="en" lang="en">English</a>
+    <a class="btn btn-pri" href="https://kaspa.com/tokens/marketplace/token/DOGK" target="_blank" rel="noopener">购买 $DOGK</a>
+    <button class="menu" aria-label="菜单" aria-expanded="false" onclick="var l=document.getElementById('links');var o=l.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">KRC-20 → KCC-20 · 一比一兑换</div>
+      <h1>兑换你的 DOGK</h1>
+      <p>销毁你的 KRC-20 <span class="tk">DOGK</span>，即可在同一个钱包中收到等量的 KCC-20 DOGK——Kaspa 全新的原生代币标准。</p>
+      <div class="chips"><span>1 : 1</span><span>项目方不收取任何费用</span><span>供应量上限 22.7 亿</span><span>开放至 2027 年 3 月 17 日</span></div>
+      <div class="status" id="status"><i></i><span id="statusLbl">距离开放</span> <b id="statusVal">…</b></div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="glow"></div>
+      <svg class="arc" viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M4 60 Q150 -30 296 60"/></svg>
+      <img class="hound" src="/assets/pvpsGX6uHtoGMQjWi1vCGlLCo8g.webp" alt="">
+      <div class="tokn old"><img src="/assets/3Jo0fkrutgYTI1e1nkl3BYWDo.webp" alt=""><div class="flames"><i></i><i></i><i></i></div><span class="tag">KRC-20 · 销毁</span></div>
+      <div class="tokn new"><img src="/assets/3Jo0fkrutgYTI1e1nkl3BYWDo.webp" alt=""><span class="tag">KCC-20 · L1</span></div>
+    </div>
+  </section>
+
+  <main>
+    <!-- Connect -->
+    <section class="panel" id="connectPanel">
+      <div class="row">
+        <div>
+          <h2>连接你的钱包</h2>
+          <p class="note" style="margin:6px 0 0">请在电脑浏览器中使用 KasWare 钱包，并选择持有 KRC-20 <span class="tk">DOGK</span> 的账户。</p>
+        </div>
+        <button class="btn" id="connectBtn">连接 KasWare</button>
+      </div>
+      <div id="noWallet" class="err hidden">此浏览器中未找到 KasWare。请从 <a href="https://www.kasware.xyz" target="_blank" rel="noopener">kasware.xyz</a> 安装，然后刷新本页面。</div>
+      <div id="connectErr" class="err hidden"></div>
+    </section>
+
+    <!-- Wallet -->
+    <section class="panel hidden" id="walletPanel">
+      <div class="row">
+        <div>
+          <h2>你的钱包</h2>
+          <div class="addr" id="addr"></div>
+        </div>
+        <button class="ghost" id="refreshBtn">刷新</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>可兑换的 KRC-20 <span class="tk">DOGK</span></small><b id="krcBal">…</b></div>
+        <div class="stat"><small>钱包中的 KAS</small><b id="kasBal">…</b></div>
+        <div class="stat"><small>此钱包的兑换次数</small><b id="swapCount">…</b></div>
+      </div>
+      <div id="walletErr" class="err hidden"></div>
+    </section>
+
+    <!-- Swap -->
+    <section class="panel hidden" id="swapPanel">
+      <h2>兑换</h2>
+      <p class="note">兑换会转移你<b>全部</b>的 KRC-20 余额。本页面会弹出两次 KasWare 确认窗口：</p>
+      <ol class="steps" id="steps">
+        <li id="s1"><div class="dot">1</div><div><b>销毁你的 KRC-20 <span class="tk">DOGK</span></b><span>你的全部余额（<span class="amtTxt">…</span>）将发送到销毁地址。没有任何人持有该地址的私钥，因此这些代币将永久销毁。</span></div></li>
+        <li id="s2"><div class="dot">2</div><div><b>发送 0.7 KAS 押金</b><span>用于支付你在 Kaspa 一层上的新 KCC-20 代币，以及发放时的网络手续费。押金必须从此钱包一次性发送，金额至少 0.7 KAS。</span></div></li>
+        <li id="s3"><div class="dot">3</div><div><b>领取 KCC-20 DOGK</b><span>跨链桥会在链上核实这两笔交易，然后将 <span class="amtNum">…</span> 枚 KCC-20 DOGK 发送到此钱包，通常只需几分钟。</span></div></li>
+      </ol>
+      <div class="warn hidden" id="closedMsg"></div>
+      <label class="confirm" id="confirmBox"><input type="checkbox" id="agree"> <span>我了解我全部的 KRC-20 <span class="tk">DOGK</span> 余额将被永久销毁，并且在跨链桥核实我的销毁交易和 0.7 KAS 押金后，我会在此钱包中收到等量的 KCC-20 DOGK。</span></label>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn" id="swapBtn" disabled>兑换我的 DOGK</button>
+        <button class="btn hidden" id="depositBtn">发送 0.7 KAS 押金</button>
+      </div>
+      <div id="swapErr" class="err hidden"></div>
+      <p class="note" id="swapNote" style="margin-top:14px"></p>
+    </section>
+
+    <!-- History -->
+    <section class="panel hidden" id="historyPanel">
+      <h2>你的兑换记录</h2>
+      <p class="note" style="margin:6px 0 0">数据直接读取自 Kaspa：你的销毁交易，以及你发送给跨链桥的押金。</p>
+      <table>
+        <thead><tr><th>时间</th><th>销毁数量</th><th>状态</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+      <p class="note" style="margin-top:12px">KCC-20 DOGK 显示在 KasWare 的 <b>代币（Tokens）→ KCC20</b> 中。</p>
+    </section>
+
+    <section class="panel">
+      <h2>兑换流程</h2>
+      <div class="flow">
+        <div class="node n1"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg></div><b>1 · 销毁</b><small>你全部的 KRC-20 余额发送到销毁地址，永久销毁。</small></div>
+        <div class="node n2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 7v10M9 12l5-5M9 12l5 5"/></svg></div><b>2 · 0.7 KAS 押金</b><small>其中 0.5 KAS 会随新的 DOGK 返还给你，其余用于支付网络手续费。</small></div>
+        <div class="node n3"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>3 · 链上核验</b><small>跨链桥直接在 Kaspa 链上核实你的销毁和押金。</small></div>
+        <div class="node n4"><div class="ic"><img src="/assets/3Jo0fkrutgYTI1e1nkl3BYWDo.webp" alt=""></div><b>4 · KCC-20 DOGK</b><small>等量的代币到达你的钱包，通常只需几分钟。</small></div>
+      </div>
+    </section>
+
+    <section class="panel faq">
+      <h2>常见问题</h2>
+      <h3>是一比一兑换吗？</h3>
+      <p>是的。你销毁的每一枚 KRC-20 DOGK 都会变成一枚 KCC-20 DOGK，发送到执行销毁的同一个钱包。KCC-20 总供应量为 22.7 亿，与 DOGK 的最大供应量一致。</p>
+      <h3>为什么需要 0.7 KAS 押金？</h3>
+      <p>在 Kaspa 一层上，每个 KCC-20 代币都需要附带少量 KAS（0.5 KAS），发送时还需要网络手续费。你的押金正好覆盖这两项，因此每笔兑换都自给自足。项目方不收取任何费用。</p>
+      <h3>如果销毁后关闭了页面怎么办？</h3>
+      <p>不会有任何损失。回到本页面，连接同一个钱包，页面会显示正在等待押金的销毁记录，并提供发送押金的按钮。押金到账后，跨链桥会立即发放。</p>
+      <h3>兑换开放多久？</h3>
+      <p id="windowTxt">开放至 2027 年 3 月 17 日。</p>
+      <h3>哪个是官方的 KCC-20 DOGK？</h3>
+      <p>只有这一个。代币 ID：<code style="word-break:break-all;color:var(--accent)">9ce23bf7b73a24e288e6b61f55a4097f4bb17ab3e0df66d720163ca58df4a045</code>。KCC-20 上任何其他 “DOGK” 都不是我们的。</p>
+      <h3>我可以核查跨链桥吗？</h3>
+      <p>跨链桥代码公开在 <a href="https://github.com/DagKnightDog/dogk-bridge" target="_blank" rel="noopener">github.com/DagKnightDog/dogk-bridge</a>。它只会在自行完成链上核实后才发放，而且发放数量永远不会超过销毁数量。</p>
+    </section>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="brand" href="/zh/"><img src="/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp" alt="" width="40" height="40">$DOGK</a><p style="margin-top:12px">Kaspa 的守护者。</p></div>
+      <div><h4>实用链接</h4><ul><li><a href="/zh/#bridge">KCC-20 跨链桥</a></li><li><a href="https://kaspa.com/tokens/marketplace/token/DOGK" target="_blank" rel="noopener">在 KaspaCom 购买</a></li><li><a href="/zh/nfts/">NFT 收藏系列</a></li><li><a href="/zh/nfts/rarity/">NFT 稀有度</a></li><li><a href="/meme/">表情包生成器</a></li><li><a href="https://coinmarketcap.com/currencies/dagknight-dog/" target="_blank" rel="noopener">行情图表</a></li><li><a href="https://drive.google.com/drive/folders/1iIllmQDEjRgg91FNkWGEi9phHu1q-AEa" target="_blank" rel="noopener">媒体资料包</a></li></ul></div>
+      <div><h4>社交媒体</h4><ul><li><a href="https://t.me/dagknightdog" target="_blank" rel="noopener">Telegram</a></li><li><a href="https://x.com/DagKnightDog" target="_blank" rel="noopener">Twitter</a></li><li><a href="https://www.youtube.com/@DagKnightDog" target="_blank" rel="noopener">Youtube</a></li></ul></div>
+      <div><h4>免责声明</h4><p>Dagknight Dog 是一种投机性 Meme 币，不承诺任何财务回报，价格可能大幅波动。交易 Meme 币具有高风险。</p></div>
+    </div>
+    <div class="copy">版权所有 © 2026 DagKnight Dog | 保留所有权利。</div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------------------------------
+  // Settings. ACTIVE picks the network; switch to "mainnet" at launch, once every mainnet
+  // value below is filled in.
+  // ---------------------------------------------------------------------------------------
+  const ACTIVE = "mainnet";
+  const NETWORKS = {
+    testnet: {
+      wallet: "kaspa_testnet_10",
+      tick: "TFMVV",
+      burn: "kaspatest:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxugc0u3vk4",
+      bridge: "kaspatest:qrpmemymep628gslmdlrg8f5a3apufxenfeyc80reky7sln3zxt0jagj842pf",
+      kasplex: "https://tn10api.kasplex.org",
+      kaspa: "https://api-tn10.kaspa.org",
+      opens: 0, closes: Infinity,
+      preview: true,
+      historyDeposit: 50000000n, // test deposits before 16 Dec 2026 were 0.5 KAS
+    },
+    mainnet: {
+      wallet: "kaspa_mainnet",
+      tick: "DOGK",
+      burn: "kaspa:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxuf7f87j83",
+      bridge: "kaspa:qr02ms6malnpkl3x7ndgdkfuaxe05hnm6fvmyr4lfr9re58nw6l52mjq490ja", // mainnet bridge wallet (17 Dec 2026)
+      kasplex: "https://api.kasplex.org",
+      kaspa: "https://api.kaspa.org",
+      opens: 1797483600,        // Thu 17 Dec 2026, 4:00 pm AEDT (05:00 UTC)
+      closes: 1805259600,       // Wed 17 Mar 2027, 4:00 pm AEDT (05:00 UTC)
+      preview: false,
+    },
+  };
+  const C = NETWORKS[ACTIVE];
+  const DEPOSIT = 70000000n;          // 0.7 KAS in sompi
+  const MIN_KAS = 100000000n;         // deposit plus room for network fees
+  const DEC = 8;
+
+  const $ = id => document.getElementById(id);
+  const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
+  const fmt = (units, dec = DEC) => {
+    const s = BigInt(units).toString().padStart(dec + 1, "0");
+    const whole = s.slice(0, -dec).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    const frac = s.slice(-dec).replace(/0+$/, "");
+    return frac ? `${whole}.${frac}` : whole;
+  };
+  const when = ms => new Date(Number(ms)).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" });
+  const fail = (id, msg) => { $(id).textContent = msg; show(id, !!msg); };
+  const getJSON = async url => { const r = await fetch(url, { headers: { Accept: "application/json" } }); if (!r.ok) throw new Error(`${r.status} from ${new URL(url).host}`); return r.json(); };
+
+  let account = null, krc = 0n, kas = 0n, history = [], polling = null;
+
+  document.querySelectorAll(".tk").forEach(e => e.textContent = C.tick);
+  if (C.preview) show("previewBar");
+  if (C.closes && C.closes !== Infinity) $("windowTxt").textContent = `开放至 ${new Date(C.closes * 1000).toLocaleDateString("zh-CN", { dateStyle: "long" })}。`;
+  if (!window.kasware) { setTimeout(() => { if (!window.kasware) show("noWallet"); }, 800); }
+
+  // ----------------------------------------------------------------------- countdown
+  function tickStatus() {
+    const now = Date.now() / 1000, el = $("status");
+    const span = secs => { secs = Math.max(0, Math.floor(secs)); const d = Math.floor(secs / 86400), h = Math.floor(secs % 86400 / 3600), m = Math.floor(secs % 3600 / 60), x = secs % 60; const p = n => String(n).padStart(2, "0"); return d ? `${d}天 ${p(h)}小时 ${p(m)}分` : `${p(h)}:${p(m)}:${p(x)}`; };
+    if (now < C.opens) { el.classList.remove("open"); $("statusLbl").textContent = "距离开放"; $("statusVal").textContent = span(C.opens - now); }
+    else if (!C.bridge) { el.classList.remove("open"); $("statusLbl").textContent = "即将"; $("statusVal").textContent = "开放"; }
+    else if (now < C.closes) { el.classList.add("open"); $("statusLbl").textContent = "兑换已开放 · 距离关闭"; $("statusVal").textContent = span(C.closes - now); }
+    else { el.classList.remove("open"); $("statusLbl").textContent = "兑换"; $("statusVal").textContent = "已关闭"; }
+  }
+  tickStatus(); setInterval(tickStatus, 1000);
+
+  function windowState() {
+    const now = Date.now() / 1000;
+    const opensTxt = "兑换将于 2026 年 12 月 17 日 05:00（UTC）开放。";
+    if (!C.bridge || now < C.opens) return opensTxt;
+    if (now > C.closes) return "兑换窗口已关闭。";
+    return "";
+  }
+
+  // ----------------------------------------------------------------------- wallet
+  async function connect() {
+    fail("connectErr", "");
+    if (!window.kasware) { show("noWallet"); return; }
+    try {
+      const accts = await window.kasware.requestAccounts();
+      const net = await window.kasware.getNetwork();
+      if (net !== C.wallet) {
+        fail("connectErr", `KasWare 当前在 ${net} 网络。请在 KasWare 设置中切换到 ${C.wallet === "kaspa_mainnet" ? "主网（Mainnet）" : "测试网 10"}，然后重新连接。`);
+        return;
+      }
+      account = accts[0];
+      $("addr").textContent = account;
+      show("connectPanel", false); show("walletPanel"); show("swapPanel"); show("historyPanel");
+      window.kasware.on && window.kasware.on("accountsChanged", () => location.reload());
+      window.kasware.on && window.kasware.on("networkChanged", () => location.reload());
+      await refresh();
+    } catch (e) {
+      fail("connectErr", `无法连接：${e && (e.message || e)}`);
+    }
+  }
+
+  async function readKrc20() {
+    const d = await getJSON(`${C.kasplex}/v1/krc20/address/${account}/token/${C.tick}`);
+    const t = (d.result || [])[0];
+    return t ? BigInt(t.balance || "0") : 0n;
+  }
+
+  async function readKas() {
+    const b = await window.kasware.getBalance();
+    return BigInt(Math.round(Number(b.confirmed ?? b.total ?? 0)));
+  }
+
+  // Burns: this wallet's accepted transfers of the ticker to the burn address (Kasplex).
+  async function readBurns() {
+    const out = [];
+    let next = "";
+    for (let page = 0; page < 10; page++) {
+      const d = await getJSON(`${C.kasplex}/v1/krc20/oplist?tick=${C.tick}&address=${account}${next ? `&next=${next}` : ""}`);
+      for (const op of d.result || []) {
+        if (String(op.op).toLowerCase() === "transfer" && op.from === account && op.to === C.burn) {
+          out.push({ txid: op.hashRev, amount: BigInt(op.amt), time: Number(op.mtsAdd), accepted: op.opAccept === "1" && !op.opError, pending: op.opAccept === "0" || op.opAccept === "" });
+        }
+      }
+      next = d.next;
+      if (!next || !(d.result || []).length) break;
+    }
+    return out.sort((a, b) => a.time - b.time);
+  }
+
+  // Deposits: this wallet's accepted payments of at least 0.7 KAS to the bridge, all inputs its own.
+  async function readDeposits() {
+    const txs = await getJSON(`${C.kaspa}/addresses/${account}/full-transactions?limit=100&resolve_previous_outpoints=light`);
+    const out = [];
+    for (const tx of txs || []) {
+      if (!tx.is_accepted) continue;
+      const senders = new Set((tx.inputs || []).map(i => i.previous_outpoint_address));
+      if (senders.size !== 1 || !senders.has(account)) continue;
+      const paid = (tx.outputs || []).filter(o => o.script_public_key_address === C.bridge).reduce((s, o) => s + BigInt(o.amount), 0n);
+      if (paid >= (C.historyDeposit || DEPOSIT)) out.push({ txid: tx.transaction_id, time: Number(tx.block_time) });
+    }
+    return out.sort((a, b) => a.time - b.time);
+  }
+
+  // Pair burns with deposits the way the bridge does: oldest first, one deposit per burn.
+  function pair(burns, deposits) {
+    const free = [...deposits];
+    return burns.map(b => {
+      if (!b.accepted) return { ...b, status: b.pending ? "checking" : "rejected" };
+      const d = free.shift();
+      return { ...b, status: d ? "paying" : "deposit" };
+    });
+  }
+
+  async function refresh() {
+    fail("walletErr", ""); fail("swapErr", "");
+    try {
+      [krc, kas] = await Promise.all([readKrc20(), readKas()]);
+      $("krcBal").textContent = fmt(krc);
+      $("kasBal").textContent = fmt(kas);
+      document.querySelectorAll(".amtTxt").forEach(e => e.textContent = krc > 0n ? `${fmt(krc)} ${C.tick}` : "你的全部余额");
+      document.querySelectorAll(".amtNum").forEach(e => e.textContent = krc > 0n ? fmt(krc) : "等量的");
+      let burns = [], deposits = [];
+      try { [burns, deposits] = await Promise.all([readBurns(), readDeposits()]); }
+      catch (e) { fail("walletErr", `暂时无法读取兑换记录（${e.message}）。上方显示的余额是最新的。`); }
+      history = pair(burns, deposits);
+      renderHistory();
+      renderSwap();
+    } catch (e) {
+      fail("walletErr", `无法读取你的余额：${e.message}`);
+    }
+  }
+
+  function renderHistory() {
+    $("swapCount").textContent = String(history.filter(h => h.status !== "rejected").length);
+    const label = {
+      checking: '<span class="pill p-wait">核实中</span>',
+      deposit: '<span class="pill p-wait">等待 0.7 KAS 押金</span>',
+      paying: '<span class="pill p-ok">已收到销毁和押金 · 几分钟内发放</span>',
+      rejected: '<span class="pill p-wait">未被 Kasplex 接受</span>',
+    };
+    $("historyBody").innerHTML = history.length
+      ? history.slice().reverse().map(h => `<tr><td>${when(h.time)}</td><td>${fmt(h.amount)} ${C.tick}</td><td>${label[h.status]}</td></tr>`).join("")
+      : `<tr><td colspan="3" class="note">此钱包暂无兑换记录。</td></tr>`;
+  }
+
+  function setStep(n) {
+    ["s1", "s2", "s3"].forEach((id, i) => {
+      $(id).classList.toggle("done", i < n - 1);
+      $(id).classList.toggle("active", i === n - 1);
+    });
+  }
+
+  function renderSwap() {
+    const closed = windowState();
+    const waiting = history.find(h => h.status === "deposit");
+    $("closedMsg").textContent = closed;
+    show("closedMsg", !!closed);
+    show("depositBtn", !!waiting && !closed);
+    show("swapBtn", !waiting);
+    show("confirmBox", !waiting);
+    if (waiting) {
+      setStep(2);
+      $("swapNote").textContent = `你销毁的 ${fmt(waiting.amount)} ${C.tick} 正在等待 0.7 KAS 押金。`;
+      return;
+    }
+    setStep(0);
+    let why = "";
+    if (closed) why = closed;
+    else if (krc === 0n) why = `此钱包没有可兑换的 KRC-20 ${C.tick}。`;
+    else if (kas < MIN_KAS) why = `此钱包至少需要 ${fmt(MIN_KAS)} KAS：0.7 KAS 用于押金，另需支付网络手续费。`;
+    $("swapNote").textContent = why;
+    $("swapBtn").disabled = !!why || !$("agree").checked;
+  }
+
+  // ------------------------------------------------------------------------- swap
+  async function swap() {
+    fail("swapErr", "");
+    $("swapBtn").disabled = true;
+    try {
+      krc = await readKrc20();
+      if (krc === 0n) throw new Error(`没有剩余可兑换的 KRC-20 ${C.tick}。`);
+      setStep(1);
+      $("swapNote").textContent = "请在 KasWare 中确认销毁…";
+      const op = JSON.stringify({ p: "krc-20", op: "transfer", tick: C.tick, amt: krc.toString(), to: C.burn });
+      const res = await window.kasware.signKRC20Transaction(op, 4, C.burn);
+      const burnId = (typeof res === "string" ? JSON.parse(res) : res).revealId;
+      $("swapNote").textContent = `销毁已发送（${burnId.slice(0, 10)}…）。现在请在 KasWare 中确认 0.7 KAS 押金…`;
+      setStep(2);
+      await deposit(true);
+    } catch (e) {
+      fail("swapErr", `兑换已中止：${e && (e.message || e)}。不会有任何损失：如果你的销毁已完成，本页面会显示它，并提供发送押金的按钮。`);
+      await refresh();
+    }
+  }
+
+  async function deposit(inline = false) {
+    fail("swapErr", "");
+    try {
+      if (!inline) { $("swapNote").textContent = "请在 KasWare 中确认 0.7 KAS 押金…"; setStep(2); }
+      await window.kasware.sendKaspa(C.bridge, Number(DEPOSIT));
+      setStep(3);
+      $("swapNote").textContent = "你这边已完成。跨链桥会等待约两分钟让两笔交易确认，然后发放你的 KCC-20 DOGK。本页面会自动更新。";
+      show("depositBtn", false); show("swapBtn", false); show("confirmBox", false);
+      startPolling();
+    } catch (e) {
+      fail("swapErr", `押金未发送：${e && (e.message || e)}。你的销毁是安全的，随时准备好后再发送押金即可。`);
+      await refresh();
+    }
+  }
+
+  function startPolling() {
+    clearInterval(polling);
+    let rounds = 0;
+    polling = setInterval(async () => {
+      rounds++;
+      await refresh();
+      setStep(3);
+      if (rounds >= 30) clearInterval(polling);
+    }, 20000);
+  }
+
+  $("connectBtn").addEventListener("click", connect);
+  $("refreshBtn").addEventListener("click", refresh);
+  $("agree").addEventListener("change", renderSwap);
+  $("swapBtn").addEventListener("click", swap);
+  $("depositBtn").addEventListener("click", () => deposit(false));
+})();
+</script>
+</body>
+</html>
