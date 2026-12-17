@@ -282,6 +282,8 @@
       <p>Nothing is lost. Come back, connect the same wallet, and this page shows the burn waiting for its deposit with a button to send it. The bridge pays as soon as the deposit arrives.</p>
       <h3>How long is the swap open?</h3>
       <p id="windowTxt">Until 17 March 2027.</p>
+      <h3>Which token is the official KCC-20 DOGK?</h3>
+      <p>Only this one. Token ID: <code style="word-break:break-all;color:var(--accent)">9ce23bf7b73a24e288e6b61f55a4097f4bb17ab3e0df66d720163ca58df4a045</code>. Any other "DOGK" on KCC-20 is not ours.</p>
       <h3>Can I check the bridge?</h3>
       <p>The bridge code is public at <a href="https://github.com/DagKnightDog/dogk-bridge" target="_blank" rel="noopener">github.com/DagKnightDog/dogk-bridge</a>. It pays a burn only after checking it on chain itself, and it can never pay more than was burned.</p>
     </section>
@@ -323,7 +325,7 @@
       wallet: "kaspa_mainnet",
       tick: "DOGK",
       burn: "kaspa:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxuf7f87j83",
-      bridge: "",               // the fresh mainnet bridge wallet, filled in at launch
+      bridge: "kaspa:qr02ms6malnpkl3x7ndgdkfuaxe05hnm6fvmyr4lfr9re58nw6l52mjq490ja", // mainnet bridge wallet (17 Dec 2026)
       kasplex: "https://api.kasplex.org",
       kaspa: "https://api.kaspa.org",
       opens: 1797483600,        // Thu 17 Dec 2026, 4:00 pm AEDT (05:00 UTC)
