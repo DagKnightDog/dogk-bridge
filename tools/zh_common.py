@@ -27,5 +27,5 @@ COMMON = [
      "<h4>免责声明</h4><p>Dagknight Dog 是一种投机性 Meme 币，不承诺任何财务回报，价格可能大幅波动。交易 Meme 币具有高风险。</p>"),
     ("Copyright © 2026 DagKnight Dog | All rights reserved.", "版权所有 © 2026 DagKnight Dog | 保留所有权利。"),
     ('<li><a href="https://t.me/dagknightdog" target="_blank" rel="noopener">Telegram</a></li>',
-     '<li><a href="https://t.me/DagKnightDogCN" target="_blank" rel="noopener">Telegram 中文群</a></li><li><a href="https://t.me/dagknightdog" target="_blank" rel="noopener">Telegram (English)</a></li>'),
+     '<li><a href="https://t.me/DagKnightDogZH" target="_blank" rel="noopener">Telegram 中文群</a></li><li><a href="https://t.me/dagknightdog" target="_blank" rel="noopener">Telegram (English)</a></li>'),
 ]
