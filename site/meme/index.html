@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOGK Meme Maker | Make your own DagKnight Dog meme</title>
+<meta name="description" content="Make your own DagKnight Dog meme. Pick a scene, add stickers and captions, download it and share it with $DOGK.">
+<meta property="og:title" content="DOGK Meme Maker">
+<meta property="og:description" content="Make your own DagKnight Dog meme and share it with $DOGK.">
+<meta property="og:image" content="https://dagknightdog.com/assets/pvpsGX6uHtoGMQjWi1vCGlLCo8g.webp">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#04201f; --bg2:#032423; --card:#0a3331; --line:rgba(234,255,250,.10); --text:#eafffa; --muted:#9cc7bf; --accent:#49eacb; --gold:#f6c453; --red:#ff8a7a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 Inter, system-ui, sans-serif; }
+  a { color: var(--accent); }
+  h1, h2, h3 { font-family:"Bricolage Grotesque", Inter, sans-serif; line-height:1.1; margin:0; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+  header { border-bottom:1px solid var(--line); background:var(--bg2); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; height:68px; }
+  .brand { display:flex; align-items:center; gap:10px; color:var(--text); text-decoration:none; font-weight:700; }
+  .brand img { width:34px; height:34px; border-radius:9px; }
+  header nav a { color:var(--muted); text-decoration:none; margin-left:22px; font-size:15px; }
+  header nav a:hover { color:var(--text); }
+  .intro { padding:40px 0 22px; }
+  .eyebrow { color:var(--accent); font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  .intro h1 { font-size:50px; margin:10px 0 8px; }
+  .intro p { color:var(--muted); font-size:18px; margin:0; max-width:640px; }
+  .app { display:grid; grid-template-columns: minmax(0,1fr) 400px; gap:24px; align-items:start; padding-bottom:70px; }
+  .stage { position:sticky; top:16px; }
+  .canvasBox { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:14px; }
+  canvas { width:100%; height:auto; display:block; border-radius:14px; touch-action:none; cursor:grab; background:#062b29; }
+  canvas.dragging { cursor:grabbing; }
+  .hint { color:var(--muted); font-size:13px; text-align:center; margin:10px 0 0; }
+  .actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  button { font:600 15px Inter, sans-serif; border:0; border-radius:999px; padding:13px 22px; cursor:pointer; }
+  .btn { background:var(--accent); color:#032423; }
+  .ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  .ghost:hover { border-color:rgba(73,234,203,.5); }
+  .actions .btn { flex:1; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:20px; margin-bottom:16px; }
+  .panel h2 { font-size:19px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .panel h2 .n { width:24px; height:24px; border-radius:50%; background:var(--accent); color:#032423; font:800 13px Inter; display:grid; place-items:center; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .tabs button { padding:7px 14px; font-size:13px; background:var(--bg2); color:var(--muted); border:1px solid var(--line); }
+  .tabs button.on { background:rgba(73,234,203,.14); color:var(--accent); border-color:rgba(73,234,203,.45); }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-height:300px; overflow:auto; padding-right:4px; }
+  .grid button { padding:0; aspect-ratio:1; border-radius:12px; overflow:hidden; background:var(--bg2); border:2px solid transparent; position:relative; }
+  .grid button img, .grid button canvas { width:100%; height:100%; object-fit:cover; display:block; border-radius:0; }
+  .grid button.fit img { object-fit:contain; padding:6px; }
+  .grid button.on { border-color:var(--accent); box-shadow:0 0 0 3px rgba(73,234,203,.2); }
+  .grid button span { position:absolute; left:0; right:0; bottom:0; font-size:10px; font-weight:600; background:linear-gradient(transparent,rgba(0,0,0,.75)); color:#fff; padding:10px 4px 3px; text-align:center; }
+  .grid button .emo { font-size:34px; display:grid; place-items:center; height:100%; }
+  label.f { display:block; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin:12px 0 6px; }
+  input[type=text] { width:100%; background:var(--bg2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font:600 16px Inter, sans-serif; text-transform:uppercase; }
+  input[type=text]:focus { outline:none; border-color:rgba(73,234,203,.6); }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .presets button { padding:6px 11px; font-size:12px; background:rgba(73,234,203,.08); color:var(--text); border:1px solid rgba(73,234,203,.22); }
+  .sel { background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:12px; }
+  .sel .row { display:flex; align-items:center; gap:10px; }
+  .sel .row label { width:52px; font-size:13px; color:var(--muted); }
+  .sel .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:14px; font-weight:600; }
+  .sel .top button { padding:6px 12px; font-size:12px; background:rgba(255,138,122,.12); color:var(--red); }
+  .muted { color:var(--muted); font-size:13px; }
+  .hidden { display:none !important; }
+  .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--accent); color:#032423; font-weight:700; padding:12px 20px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.4); opacity:0; transition:opacity .25s; pointer-events:none; z-index:10; }
+  .toast.show { opacity:1; }
+  footer { border-top:1px solid var(--line); color:var(--muted); font-size:14px; padding:26px 0; }
+  @media (max-width: 900px) {
+    .app { grid-template-columns:1fr; }
+    .stage { position:static; }
+    .intro h1 { font-size:38px; }
+    header nav a:not(.keep) { display:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/dogk-logo.jpg" alt="">DagKnight Dog</a>
+    <nav>
+      <a href="/swap/">KCC-20 swap</a>
+      <a href="/#tokenomics">Tokenomics</a>
+      <a class="keep" href="/">Home</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="intro">
+    <div class="eyebrow">DOGK Meme Maker</div>
+    <h1>Make your own DagKnight meme</h1>
+    <p>Pick a scene, drop in stickers, add your caption. Download it and post it with <b style="color:var(--gold)">$DOGK</b>.</p>
+  </section>
+
+  <div class="app">
+    <div class="stage">
+      <div class="canvasBox">
+        <canvas id="cv" width="1080" height="1080" aria-label="Your meme"></canvas>
+        <p class="hint">Drag stickers and the knight to move them. Tap one to resize or rotate it.</p>
+        <div class="actions">
+          <button class="ghost" id="randomBtn">🎲 Surprise me</button>
+          <button class="btn" id="downloadBtn">Download</button>
+          <button class="btn" id="shareBtn">Share on X</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <section class="panel">
+        <h2><span class="n">1</span> Pick a scene</h2>
+        <div class="tabs"><button class="on" data-tab="scenes">Scenes</button><button data-tab="backdrops">Build your own</button></div>
+        <div class="grid" id="sceneGrid"></div>
+        <div class="grid hidden" id="backdropGrid"></div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="n">2</span> Add stickers</h2>
+        <div class="grid" id="stickerGrid"></div>
+        <div class="sel hidden" id="selBox">
+          <div class="top"><span id="selName">Sticker</span><button id="delBtn">Remove</button></div>
+          <div class="row"><label>Size</label><input type="range" id="selSize" min="0.15" max="3" step="0.01"></div>
+          <div class="row"><label>Rotate</label><input type="range" id="selRot" min="-180" max="180" step="1"></div>
+          <div class="row"><label>Flip</label><button class="ghost" id="flipBtn" style="padding:6px 14px;font-size:13px">Mirror</button></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="n">3</span> Write your caption</h2>
+        <label class="f" for="topTxt">Top text</label>
+        <input type="text" id="topTxt" maxlength="60" value="WHY ISN'T HE">
+        <label class="f" for="botTxt">Bottom text</label>
+        <input type="text" id="botTxt" maxlength="60" value="KASPA'S MASCOT?">
+        <div class="presets" id="presets"></div>
+        <label class="f" for="txtSize">Text size</label>
+        <input type="range" id="txtSize" min="50" max="150" value="100">
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer><div class="wrap">© DagKnight Dog · The first dog meme on Kaspa · <a href="/">dagknightdog.com</a></div></footer>
+
+<script>
+(() => {
+  const A = f => "/assets/" + f;
+  const SCENES = [
+    ["l75NnyioUVf9FYTYhIKbC9UJpp0.webp", "Bear fight"],
+    ["Ajmq4kCtF9ReWajia1ZXqtKdSCs.webp", "Pump"],
+    ["6IPvoAhfOo1UEQTwJx2nTcGC6eg.webp", "Kaspa orb"],
+    ["cMhqMd6DGm6y1m72ejeUdOgFS6I.webp", "Moon walk"],
+    ["OabiOel5teLSpO8ybdwGBgmNmg.jpg", "First dog"],
+    ["r6yV5X3IvMsjB3LHM7ar5LwYs.jpg", "Forbes"],
+    ["Xs00QMaEukhNtKv5BbkTgVWU1k.webp", "Rich"],
+    ["b9egR1l0YAAL05JSfQq8UbG4.webp", "Dreaming"],
+    ["BQcuHiZDNIGCnjHoUXfs37bACYI.webp", "Buff"],
+    ["7L0y8ZIbEpHTmT4jogJA6kB2mI.jpg", "Flying"],
+    ["iBPCV6j1mqrpKgUe6WoabZXyI.webp", "Making it rain"],
+    ["GJGP2od7lp1eE2KrDKN0flShmF8.webp", "Big boss"],
+    ["fpKnccrAmId6mvlkIQiMxqsNl9o.webp", "Chill"],
+    ["AuBjGaoU1nPBoDWfxLct7eaYHhE.webp", "Battle"],
+    ["5qglvnrlpVyJdvSl6YZNXlCuXmQ.webp", "City"],
+    ["3Nq3VAy7EhF0mHh4UO4quApw3Q.png", "Spooky"],
+  ].map(([f, name]) => ({ kind: "scene", src: A(f), name }));
+
+  const BACKDROPS = [
+    { kind: "bd", id: "rays", name: "Kaspa glow" },
+    { kind: "bd", id: "pump", name: "Green candles" },
+    { kind: "bd", id: "moon", name: "Moon night" },
+    { kind: "bd", id: "space", name: "Space" },
+    { kind: "bd", id: "red", name: "Red alert" },
+    { kind: "bd", id: "gold", name: "Gold" },
+    { kind: "bd", id: "dump", name: "Red candles" },
+    { kind: "bd", id: "plain", name: "Plain teal" },
+  ];
+
+  const STICKERS = [
+    { id: "knight", src: A("pvpsGX6uHtoGMQjWi1vCGlLCo8g.webp"), name: "Knight", w: 520 },
+    { id: "blade", src: A("Psu2vwBH5VGySn6z4idyFAi2lY.webp"), name: "Glowing blade", w: 460 },
+    { id: "sword", src: A("5yOOFNU5SmAJLK9UMKi1pMG7W18.webp"), name: "Sword up", w: 420 },
+    { id: "head", src: A("kSJZN1wS3sEUt7eftzx5CRtlI.webp"), name: "Big head", w: 420 },
+    { id: "coin", src: A("3Jo0fkrutgYTI1e1nkl3BYWDo.webp"), name: "DOGK coin", w: 220 },
+    { id: "coin2", src: A("GC8lTmPc3qhARfk82QEu9U8i9ws.webp"), name: "Spinning coin", w: 260 },
+    { id: "aura", src: A("YyCLBjST9ee8VOBfYbOEELLM1bE.webp"), name: "Power aura", w: 600 },
+    { id: "lasers", draw: "lasers", name: "Laser eyes", w: 420 },
+    { id: "badge", draw: "badge", name: "#1 badge", w: 230 },
+    { id: "tag", draw: "tag", name: "$DOGK tag", w: 320 },
+    { id: "rocket", emoji: "🚀", name: "Rocket", w: 200 },
+    { id: "fire", emoji: "🔥", name: "Fire", w: 180 },
+    { id: "crown", emoji: "👑", name: "Crown", w: 200 },
+    { id: "diamond", emoji: "💎", name: "Diamond", w: 170 },
+    { id: "glasses", emoji: "🕶️", name: "Shades", w: 220 },
+    { id: "moonE", emoji: "🌕", name: "Moon", w: 220 },
+  ];
+
+  const PRESETS = [
+    ["WHY ISN'T HE", "KASPA'S MASCOT?"],
+    ["FIRST DOG", "ON KASPA"],
+    ["BEARS?", "NEVER HEARD OF THEM"],
+    ["STILL HOLDING", "$DOGK"],
+    ["WEN MOON?", "SOON"],
+    ["ONE DOES NOT SIMPLY", "SELL $DOGK"],
+    ["77% BURNED", "100% COMMUNITY"],
+    ["KRC-20 → KCC-20", "ONE FOR ONE"],
+    ["NOT A DOG", "A KNIGHT"],
+    ["", "GM KASPA"],
+  ];
+
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const $ = id => document.getElementById(id);
+  const imgs = {};
+  const load = src => imgs[src] || (imgs[src] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }));
+
+  let bg = SCENES[0];
+  let items = [];
+  let selected = null;
+  let txtScale = 1;
+
+  // ---------- drawing helpers
+  function cover(img) {
+    const s = Math.max(W / img.width, H / img.height);
+    const w = img.width * s, h = img.height * s;
+    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+  }
+
+  function drawBackdrop(id, c = ctx, w = W, h = H) {
+    const g = (x0, y0, r0, x1, y1, r1, stops) => { const gr = c.createRadialGradient(x0, y0, r0, x1, y1, r1); stops.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
+    const lin = (stops, y = true) => { const gr = y ? c.createLinearGradient(0, 0, 0, h) : c.createLinearGradient(0, 0, w, 0); stops.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
+    c.save();
+    if (id === "rays" || id === "gold" || id === "red") {
+      const pal = { rays: ["#0f5a52", "#062b29", "rgba(73,234,203,.10)"], gold: ["#f6c453", "#7a4d00", "rgba(255,255,255,.14)"], red: ["#c0392b", "#2b0505", "rgba(255,180,160,.12)"] }[id];
+      c.fillStyle = g(w / 2, h * .55, 0, w / 2, h * .55, w * .8, [[0, pal[0]], [1, pal[1]]]); c.fillRect(0, 0, w, h);
+      c.translate(w / 2, h * .55); c.fillStyle = pal[2];
+      for (let i = 0; i < 24; i++) { c.rotate(Math.PI / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(w * 1.2, -w * .09); c.lineTo(w * 1.2, w * .09); c.closePath(); c.fill(); }
+    } else if (id === "pump" || id === "dump") {
+      const up = id === "pump";
+      c.fillStyle = lin(up ? [[0, "#06281f"], [1, "#021210"]] : [[0, "#2a0808"], [1, "#100303"]]); c.fillRect(0, 0, w, h);
+      c.strokeStyle = "rgba(255,255,255,.06)"; c.lineWidth = w / 540;
+      for (let y = h / 8; y < h; y += h / 8) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+      const n = 18, bw = w / n;
+      let p = up ? h * .82 : h * .18; let seed = 7;
+      const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      for (let i = 0; i < n; i++) {
+        const step = (up ? -1 : 1) * (h * .035 + rnd() * h * .02);
+        const green = up ? rnd() > .2 : rnd() < .2;
+        const o = p, cl = p + (green === up ? step : -step * .5);
+        const top = Math.min(o, cl), bot = Math.max(o, cl);
+        c.fillStyle = green ? "#2ee6a6" : "#ff5a5a"; c.strokeStyle = c.fillStyle; c.lineWidth = w / 360;
+        const x = i * bw + bw * .2;
+        c.beginPath(); c.moveTo(x + bw * .3, top - h * .03); c.lineTo(x + bw * .3, bot + h * .03); c.stroke();
+        c.fillRect(x, top, bw * .6, Math.max(h * .01, bot - top));
+        p = cl;
+      }
+    } else if (id === "moon" || id === "space") {
+      c.fillStyle = lin(id === "moon" ? [[0, "#0b1f4a"], [1, "#020814"]] : [[0, "#14052b"], [.6, "#050314"], [1, "#000"]]); c.fillRect(0, 0, w, h);
+      let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(255,255,255,${.3 + rnd() * .7})`; c.beginPath(); c.arc(rnd() * w, rnd() * h, rnd() * w / 500 + w / 1500, 0, 7); c.fill(); }
+      if (id === "moon") {
+        c.fillStyle = g(w * .75, h * .25, 0, w * .75, h * .25, w * .3, [[0, "rgba(255,248,220,.35)"], [1, "rgba(255,248,220,0)"]]); c.fillRect(0, 0, w, h);
+        c.fillStyle = "#fff3cf"; c.beginPath(); c.arc(w * .75, h * .25, w * .13, 0, 7); c.fill();
+        c.fillStyle = "rgba(200,180,130,.35)"; [[.72, .22, .025], [.79, .29, .018], [.77, .2, .012]].forEach(([x, y, r]) => { c.beginPath(); c.arc(w * x, h * y, w * r, 0, 7); c.fill(); });
+      } else {
+        c.fillStyle = g(w * .3, h * .7, 0, w * .3, h * .7, w * .5, [[0, "rgba(73,234,203,.25)"], [1, "rgba(73,234,203,0)"]]); c.fillRect(0, 0, w, h);
+        c.fillStyle = g(w * .8, h * .2, 0, w * .8, h * .2, w * .4, [[0, "rgba(180,90,255,.25)"], [1, "rgba(180,90,255,0)"]]); c.fillRect(0, 0, w, h);
+      }
+    } else {
+      c.fillStyle = "#0a3331"; c.fillRect(0, 0, w, h);
+    }
+    c.restore();
+  }
+
+  function drawSpecial(kind, c, w) {
+    // draws centred at 0,0 with width w
+    if (kind === "lasers") {
+      const h = w * .35;
+      for (const sx of [-1, 1]) {
+        const x = sx * w * .12;
+        const gr = c.createLinearGradient(x, 0, x + sx * w * .5, h);
+        gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.15, "rgba(255,40,40,.95)"); gr.addColorStop(1, "rgba(255,0,0,0)");
+        c.fillStyle = gr; c.beginPath(); c.moveTo(x, -w * .02); c.lineTo(x + sx * w * .5, h * .6); c.lineTo(x + sx * w * .38, h); c.lineTo(x, w * .02); c.closePath(); c.fill();
+        c.fillStyle = "rgba(255,60,60,.5)"; c.beginPath(); c.arc(x, 0, w * .06, 0, 7); c.fill();
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(x, 0, w * .025, 0, 7); c.fill();
+      }
+    } else if (kind === "badge") {
+      const r = w / 2;
+      c.fillStyle = "#f6c453"; c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = w * .1; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+      c.shadowBlur = 0; c.strokeStyle = "rgba(42,29,0,.2)"; c.lineWidth = w * .03; c.beginPath(); c.arc(0, 0, r * .9, 0, 7); c.stroke();
+      c.fillStyle = "#2a1d00"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.font = `800 ${w * .34}px "Bricolage Grotesque", Inter, sans-serif`; c.fillText("#1", 0, -w * .1);
+      c.font = `800 ${w * .095}px Inter, sans-serif`; c.fillText("FIRST DOG", 0, w * .14); c.fillText("ON KASPA", 0, w * .25);
+    } else if (kind === "tag") {
+      const h = w * .32, r = h / 2;
+      c.fillStyle = "#49eacb"; c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = w * .06;
+      c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, r); c.fill(); c.shadowBlur = 0;
+      c.fillStyle = "#032423"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.font = `800 ${h * .62}px "Bricolage Grotesque", Inter, sans-serif`; c.fillText("$DOGK", 0, h * .04);
+    }
+  }
+  const specialH = (kind, w) => kind === "lasers" ? w * .4 : kind === "badge" ? w : w * .32;
+
+  function memeText(text, y, base) {
+    if (!text) return;
+    let size = 112 * txtScale;
+    ctx.font = `${size}px Anton, Impact, "Arial Black", sans-serif`;
+    while (ctx.measureText(text).width > W * .92 && size > 30) { size -= 4; ctx.font = `${size}px Anton, Impact, "Arial Black", sans-serif`; }
+    ctx.textAlign = "center"; ctx.textBaseline = base;
+    ctx.lineJoin = "round"; ctx.lineWidth = size * .14; ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff";
+    ctx.strokeText(text, W / 2, y); ctx.fillText(text, W / 2, y);
+  }
+
+  function itemBox(it) {
+    const w = it.w * it.s, h = it.h * it.s;
+    return { w, h };
+  }
+
+  async function render() {
+    ctx.clearRect(0, 0, W, H);
+    if (bg.kind === "scene") cover(await load(bg.src)); else drawBackdrop(bg.id);
+    for (const it of items) {
+      const { w, h } = itemBox(it);
+      ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.r * Math.PI / 180); if (it.flip) ctx.scale(-1, 1);
+      if (it.src) ctx.drawImage(await load(it.src), -w / 2, -h / 2, w, h);
+      else if (it.emoji) { ctx.font = `${h}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(it.emoji, 0, h * .06); }
+      else drawSpecial(it.draw, ctx, w);
+      ctx.restore();
+    }
+    memeText($("topTxt").value.toUpperCase(), 34, "top");
+    memeText($("botTxt").value.toUpperCase(), H - 70, "bottom");
+    // watermark
+    ctx.save(); ctx.font = `700 26px Inter, sans-serif`; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.fillStyle = "rgba(255,255,255,.92)";
+    const wm = "$DOGK · dagknightdog.com"; ctx.strokeText(wm, W - 26, H - 20); ctx.fillText(wm, W - 26, H - 20); ctx.restore();
+    if (selected && !exporting) {
+      const { w, h } = itemBox(selected);
+      ctx.save(); ctx.translate(selected.x, selected.y); ctx.rotate(selected.r * Math.PI / 180);
+      ctx.setLineDash([14, 10]); ctx.lineWidth = 4; ctx.strokeStyle = "#49eacb"; ctx.strokeRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16); ctx.restore();
+    }
+  }
+  let exporting = false, queued = false, busy = false;
+  async function redraw() { if (busy) { queued = true; return; } busy = true; try { await render(); } finally { busy = false; if (queued) { queued = false; redraw(); } } }
+
+  // ---------- items
+  async function addSticker(st, opts = {}) {
+    let w = st.w, h;
+    if (st.src) { const i = await load(st.src); h = w * i.height / i.width; }
+    else if (st.emoji) h = w;
+    else h = specialH(st.draw, w);
+    const it = { ...st, w, h, x: opts.x ?? W / 2 + (Math.random() - .5) * 200, y: opts.y ?? H / 2 + (Math.random() - .5) * 200, s: opts.s ?? 1, r: opts.r ?? 0, flip: false };
+    items.push(it); select(it); return it;
+  }
+  function select(it) {
+    selected = it;
+    $("selBox").classList.toggle("hidden", !it);
+    if (it) { $("selName").textContent = it.name; $("selSize").value = it.s; $("selRot").value = it.r; }
+    redraw();
+  }
+  $("selSize").oninput = e => { if (selected) { selected.s = +e.target.value; redraw(); } };
+  $("selRot").oninput = e => { if (selected) { selected.r = +e.target.value; redraw(); } };
+  $("flipBtn").onclick = () => { if (selected) { selected.flip = !selected.flip; redraw(); } };
+  $("delBtn").onclick = () => { if (selected) { items = items.filter(i => i !== selected); select(null); } };
+
+  // ---------- pointer
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  function hit(p) {
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i], { w, h } = itemBox(it), a = -it.r * Math.PI / 180;
+      const dx = p.x - it.x, dy = p.y - it.y;
+      const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+      if (Math.abs(lx) <= w / 2 && Math.abs(ly) <= h / 2) return it;
+    }
+    return null;
+  }
+  let drag = null;
+  cv.addEventListener("pointerdown", e => {
+    const p = pt(e), it = hit(p);
+    select(it);
+    if (it) { items = items.filter(i => i !== it); items.push(it); drag = { it, dx: p.x - it.x, dy: p.y - it.y }; cv.setPointerCapture(e.pointerId); cv.classList.add("dragging"); }
+  });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const p = pt(e); drag.it.x = p.x - drag.dx; drag.it.y = p.y - drag.dy; redraw(); });
+  const end = () => { drag = null; cv.classList.remove("dragging"); };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("wheel", e => { if (!selected) return; e.preventDefault(); selected.s = Math.min(3, Math.max(.15, selected.s * (e.deltaY < 0 ? 1.06 : .94))); $("selSize").value = selected.s; redraw(); }, { passive: false });
+  document.addEventListener("keydown", e => { if ((e.key === "Delete" || e.key === "Backspace") && selected && document.activeElement.tagName !== "INPUT") { $("delBtn").click(); } });
+
+  // ---------- UI build
+  function thumbBtn(grid, label, inner, fit, onClick) {
+    const b = document.createElement("button"); if (fit) b.className = "fit";
+    b.title = label; b.appendChild(inner);
+    const s = document.createElement("span"); s.textContent = label; b.appendChild(s);
+    b.onclick = () => { onClick(b); }; grid.appendChild(b); return b;
+  }
+  const mark = (grid, b) => { grid.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  const imgEl = src => { const i = new Image(); i.src = src; i.loading = "lazy"; i.alt = ""; return i; };
+
+  SCENES.forEach((sc, i) => { const b = thumbBtn($("sceneGrid"), sc.name, imgEl(sc.src), false, b => { bg = sc; mark($("sceneGrid"), b); mark($("backdropGrid"), null); redraw(); }); if (i === 0) b.classList.add("on"); });
+  BACKDROPS.forEach(bd => { const c = document.createElement("canvas"); c.width = c.height = 160; drawBackdrop(bd.id, c.getContext("2d"), 160, 160); thumbBtn($("backdropGrid"), bd.name, c, false, async b => { bg = bd; mark($("backdropGrid"), b); mark($("sceneGrid"), null); if (!items.some(i => ["knight", "blade", "sword", "head"].includes(i.id))) await addSticker(STICKERS[0], { x: W / 2, y: H * .58, s: 1.25 }); redraw(); }); });
+  STICKERS.forEach(st => {
+    let inner;
+    if (st.src) inner = imgEl(st.src);
+    else if (st.emoji) { inner = document.createElement("div"); inner.className = "emo"; inner.textContent = st.emoji; }
+    else { inner = document.createElement("canvas"); inner.width = inner.height = 160; const c = inner.getContext("2d"); c.fillStyle = "#032423"; c.fillRect(0, 0, 160, 160); c.translate(80, st.draw === "lasers" ? 60 : 80); drawSpecial(st.draw, c, st.draw === "lasers" ? 150 : 120); }
+    thumbBtn($("stickerGrid"), st.name, inner, !!st.src, () => addSticker(st));
+  });
+  document.querySelectorAll(".tabs button").forEach(t => t.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === t));
+    $("sceneGrid").classList.toggle("hidden", t.dataset.tab !== "scenes");
+    $("backdropGrid").classList.toggle("hidden", t.dataset.tab !== "backdrops");
+  });
+  PRESETS.forEach(([a, b]) => { const bt = document.createElement("button"); bt.textContent = [a, b].filter(Boolean).join(" / "); bt.onclick = () => { $("topTxt").value = a; $("botTxt").value = b; redraw(); }; $("presets").appendChild(bt); });
+  $("topTxt").oninput = $("botTxt").oninput = () => redraw();
+  $("txtSize").oninput = e => { txtScale = e.target.value / 100; redraw(); };
+
+  // ---------- random
+  $("randomBtn").onclick = async () => {
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    items = []; select(null);
+    if (Math.random() < .6) { bg = pick(SCENES); }
+    else { bg = pick(BACKDROPS); await addSticker(pick(STICKERS.slice(0, 3)), { x: W / 2, y: H * .58, s: 1.25 }); }
+    const extras = STICKERS.slice(4); const n = 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) await addSticker(pick(extras), { s: .8 + Math.random() * .5, r: Math.round((Math.random() - .5) * 40) });
+    const [a, b] = pick(PRESETS); $("topTxt").value = a; $("botTxt").value = b;
+    mark($("sceneGrid"), null); mark($("backdropGrid"), null);
+    select(null);
+  };
+
+  // ---------- export
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3200); }
+  async function blob() { exporting = true; await render(); const b = await new Promise(r => cv.toBlob(r, "image/png")); exporting = false; redraw(); return b; }
+  function download(b) { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `dogk-meme-${Date.now()}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+  $("downloadBtn").onclick = async () => { download(await blob()); toast("Saved! Post it with $DOGK 🐶"); };
+  $("shareBtn").onclick = async () => {
+    const b = await blob();
+    const text = "Made my own DagKnight Dog meme 🐶⚔️ $DOGK #Kaspa\ndagknightdog.com/meme/";
+    const file = new File([b], "dogk-meme.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      try { await navigator.share({ files: [file], text }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    download(b);
+    window.open("https://x.com/intent/post?text=" + encodeURIComponent(text), "_blank", "noopener");
+    toast("Image saved. Attach it to your post on X 📎");
+  };
+
+  // ---------- start
+  document.fonts.load('100px Anton').then(redraw, redraw);
+  document.fonts.ready.then(redraw);
+  redraw();
+})();
+</script>
+</body>
+</html>
