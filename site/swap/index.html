@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swap KRC-20 DOGK to KCC-20 | DagKnight Dog</title>
 <meta name="description" content="Swap your KRC-20 DOGK for the same amount of KCC-20 DOGK, one for one, straight to your KasWare wallet.">
-<meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -456,8 +455,8 @@
       [krc, kas] = await Promise.all([readKrc20(), readKas()]);
       $("krcBal").textContent = fmt(krc);
       $("kasBal").textContent = fmt(kas);
-      document.querySelectorAll(".amtTxt").forEach(e => e.textContent = `${fmt(krc)} ${C.tick}`);
-      document.querySelectorAll(".amtNum").forEach(e => e.textContent = fmt(krc));
+      document.querySelectorAll(".amtTxt").forEach(e => e.textContent = krc > 0n ? `${fmt(krc)} ${C.tick}` : "your whole balance");
+      document.querySelectorAll(".amtNum").forEach(e => e.textContent = krc > 0n ? fmt(krc) : "the same amount of");
       let burns = [], deposits = [];
       try { [burns, deposits] = await Promise.all([readBurns(), readDeposits()]); }
       catch (e) { fail("walletErr", `Swap history could not be read right now (${e.message}). Your balances above are current.`); }
