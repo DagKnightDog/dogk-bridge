@@ -1,0 +1,189 @@
+{
+ "title": "DOGK NFT 交易所 | DagKnight Dog NFT 实时在售列表",
+ "description": "DOGK NFT 交易所：Kaspa 上全部 287 枚 DagKnight Dog NFT 的实时在售列表、地板价、交易动态和持有者，按稀有度排名。交易在 KaspaCom 完成。",
+ "attrs": {
+  "Menu": "菜单",
+  "NFT pages": "NFT 页面",
+  "NFT Dex sections": "NFT 交易所栏目",
+  "Filters": "筛选",
+  "Search by dog number": "按狗狗编号搜索",
+  "Dog number": "狗狗编号",
+  "Sort listings": "在售列表排序",
+  "Filter by trait": "按特征筛选"
+ },
+ "texts": {
+  "1": "第一只狗",
+  "2": "KCC-20 跨链桥",
+  "3": "故事",
+  "4": "代币经济",
+  "5": "图库",
+  "6": "表情包",
+  "7": "NFT",
+  "9": "收藏系列",
+  "10": "稀有度",
+  "11": "NFT 交易所",
+  "12": "购买渠道",
+  "13": "购买 $DOGK",
+  "15": "收藏系列",
+  "16": "稀有度",
+  "17": "NFT 交易所",
+  "18": "DOGK NFT 交易所 · 287 枚 DagKnight Dog NFT",
+  "19": "DOGK NFT 交易所",
+  "20": "这里交易的是 287 枚 DagKnight Dog NFT，而不是 $DOGK 代币。按稀有度浏览所有在售 NFT，追踪 NFT 动态，看看谁持有狗群。交易在 KaspaCom 完成。",
+  "21": "NFT 地板价",
+  "24": "在售 NFT",
+  "26": "NFT 持有者",
+  "28": "个社区钱包",
+  "29": "项目钱包",
+  "31": "枚未售出 NFT",
+  "32": "NFT 成交",
+  "34": "由交易所追踪",
+  "35": "正在加载实时数据…",
+  "36": "在售 NFT",
+  "38": "动态",
+  "39": "NFT 持有者",
+  "40": "搜索",
+  "41": "排序",
+  "42": "价格：从低到高",
+  "43": "价格：从高到低",
+  "44": "稀有度：最稀有优先",
+  "45": "最新上架",
+  "46": "稀有度等级",
+  "47": "前 10 名",
+  "48": "传说",
+  "49": "前 50 名",
+  "50": "史诗",
+  "51": "其他",
+  "52": "特征",
+  "53": "全部特征",
+  "54": "价格为卖家的标价；KaspaCom 会在结账时加收手续费。点击购买会在 KaspaCom 上打开该 NFT，交易在那里完成。NFT 交易所从不保管你的 KAS 或 NFT。在找 $DOGK 代币？",
+  "55": "在 KaspaCom 交易 $DOGK",
+  "56": "。",
+  "58": "排名",
+  "59": "事件",
+  "60": "价格",
+  "61": "发送方",
+  "62": "接收方",
+  "63": "时间",
+  "65": "钱包",
+  "66": "持有 NFT 数",
+  "67": "最稀有 NFT",
+  "68": "占狗群比例",
+  "69": "钱包地址已缩写。在售的 NFT 计入卖家名下。项目钱包持有的是尚未售出的 NFT。",
+  "71": "Kaspa 的守护者。",
+  "72": "实用链接",
+  "73": "KCC-20 跨链桥",
+  "74": "在 KaspaCom 购买",
+  "75": "NFT 收藏系列",
+  "76": "NFT 稀有度",
+  "77": "表情包生成器",
+  "78": "行情图表",
+  "79": "媒体资料包",
+  "80": "社交媒体",
+  "84": "免责声明",
+  "85": "Dagknight Dog 是一种投机性 Meme 币，不承诺任何财务回报，价格可能大幅波动。交易 Meme 币具有高风险。",
+  "86": "版权所有 © 2026 DagKnight Dog | 保留所有权利。"
+ },
+ "js": [
+  [
+   "var R,X,RK={};",
+   "var R,X,RK={};var TT={Background:'背景',Tail:'尾巴',Skin:'皮肤',Clothing:'服装',Accessories:'配饰',Mouth:'嘴巴',Nose:'鼻子',Eyes:'眼睛',Head:'头部'};function tt(t){return TT[t]||t}"
+  ],
+  [
+   "return 'just now';",
+   "return '刚刚';"
+  ],
+  [
+   "+' min ago'",
+   "+' 分钟前'"
+  ],
+  [
+   "+' h ago'",
+   "+' 小时前'"
+  ],
+  [
+   "+' d ago'",
+   "+' 天前'"
+  ],
+  [
+   "'% of supply'",
+   "'% 的总量'"
+  ],
+  [
+   "'since '+new Date(s.tracked_since).toLocaleDateString('en-AU',{day:'numeric',month:'short'})",
+   "'自 '+new Date(s.tracked_since).toLocaleDateString('zh-CN',{day:'numeric',month:'short'})+' 起'"
+  ],
+  [
+   "'Live from KaspaCom and the Kaspa blockchain · updated '+ago(X.updated)+' · refreshes every 10 minutes'",
+   "'实时数据来自 KaspaCom 和 Kaspa 区块链 · 更新于 '+ago(X.updated)+' · 每 10 分钟刷新'"
+  ],
+  [
+   "og.label=t;",
+   "og.label=tt(t);"
+  ],
+  [
+   "{sale:['Sale','s'],listed:['Listed','l'],delisted:['Delisted','d'],price:['Price change','l'],transfer:['Transfer','d']}",
+   "{sale:['成交','s'],listed:['上架','l'],delisted:['下架','d'],price:['改价','l'],transfer:['转移','d']}"
+  ],
+  [
+   "(was '+fmt(e.was)+')",
+   "(原价 '+fmt(e.was)+')"
+  ],
+  [
+   "loading=\"lazy\">Dog #'+e.id+'</a>",
+   "loading=\"lazy\">狗狗 #'+e.id+'</a>"
+  ],
+  [
+   "No NFT activity yet. New listings, price changes, sales and transfers will appear here as they happen.",
+   "暂无 NFT 动态。新的上架、改价、成交和转移记录会在这里实时显示。"
+  ],
+  [
+   "'Activity has been tracked since '+new Date(s.tracked_since).toLocaleString('en-AU',",
+   "'自 '+new Date(s.tracked_since).toLocaleString('zh-CN',"
+  ],
+  [
+   "+'. A sale is recorded when a listed NFT leaves the market and lands in a new wallet.'",
+   "+' 起开始记录动态。当一枚已上架的 NFT 离开市场并进入新钱包时，即记为一笔成交。'"
+  ],
+  [
+   "<span class=\"pill l\">Project wallet</span>",
+   "<span class=\"pill l\">项目钱包</span>"
+  ],
+  [
+   "loading=\"lazy\">Dog #'+best.id+' · rank '+best.rank+'</div>",
+   "loading=\"lazy\">狗狗 #'+best.id+' · 排名 '+best.rank+'</div>"
+  ],
+  [
+   "Live NFT data could not load right now. Please refresh in a minute.",
+   "实时 NFT 数据暂时无法加载，请稍后刷新。"
+  ],
+  [
+   "Live listings are unavailable at the moment. You can still <a",
+   "实时在售列表暂时不可用。你仍然可以<a"
+  ],
+  [
+   ">browse DOGK NFTs on KaspaCom</a>.</p>",
+   ">在 KaspaCom 浏览 DOGK NFT</a>。</p>"
+  ],
+  [
+   "<span class=\"nm\">Dog #'+x.it.id+'</span><span class=\"tr\">rank '+x.it.rank+'</span>",
+   "<span class=\"nm\">狗狗 #'+x.it.id+'</span><span class=\"tr\">排名 '+x.it.rank+'</span>"
+  ],
+  [
+   "' · '+r.n+' of 287</div>",
+   "' · '+r.n+' / 287</div>"
+  ],
+  [
+   "<div class=\"tr\">Listed '+ago(x.l.created)+'</div>",
+   "<div class=\"tr\">上架于 '+ago(x.l.created)+'</div>"
+  ],
+  [
+   ">Buy NFT on KaspaCom</a>",
+   ">在 KaspaCom 购买 NFT</a>"
+  ],
+  [
+   "No listed NFTs match these filters.",
+   "没有符合筛选条件的在售 NFT。"
+  ]
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "title": "DOGK NFT 稀有度排名 | 全部 287 只 DagKnight Dog 排名",
+ "description": "Kaspa 上全部 287 枚 DOGK NFT 的稀有度排名：最稀有的前 10 名 DagKnight Dog、所有穿连帽衫的狗狗，以及每种特征有多少只狗共享。",
+ "attrs": {
+  "Menu": "菜单",
+  "NFT pages": "NFT 页面",
+  "Search by dog number": "按狗狗编号搜索",
+  "Dog number, e.g. 108": "狗狗编号，例如 108",
+  "Filter by trait": "按特征筛选",
+  "Sort": "排序",
+  "Close": "关闭"
+ },
+ "texts": {
+  "1": "第一只狗",
+  "2": "KCC-20 跨链桥",
+  "3": "故事",
+  "4": "代币经济",
+  "5": "图库",
+  "6": "表情包",
+  "7": "NFT",
+  "9": "收藏系列",
+  "10": "稀有度",
+  "11": "NFT 交易所",
+  "12": "购买渠道",
+  "13": "购买 $DOGK",
+  "15": "收藏系列",
+  "16": "稀有度",
+  "17": "NFT 交易所",
+  "18": "DOGK NFT 稀有度 · 287 只排名",
+  "19": "你的狗狗有多稀有？",
+  "20": "全部 287 只 DagKnight Dog，按特征稀有程度排名。看看前 10 名、找出穿连帽衫的狗狗，再查查你的狗狗排第几。",
+  "21": "在 KaspaCom 购买 →",
+  "22": "查我的狗狗",
+  "23": "狗群中的稀世珍品",
+  "24": "稀有度前 10 名",
+  "25": "整个系列中特征组合最稀有的十只 DagKnight Dog。",
+  "26": "连帽衫帮",
+  "27": "穿连帽衫的狗狗",
+  "28": "只有少数 DagKnight Dog 穿着连帽衫。",
+  "29": "激光眼",
+  "30": "激光眼",
+  "31": "拥有激光眼的 DagKnight Dog，按稀有度从高到低排列。",
+  "32": "部分狗狗的链上数据把这个特征写作 “Lasers”，另一些写作 “Laser”。我们把它们算作同一种特征（共 28 只），因此激光眼狗狗在这里的排名可能与 KaspaCom 上不同。",
+  "33": "整个狗群",
+  "34": "每只狗狗的排名",
+  "35": "搜索你的狗狗编号，或按任意特征筛选，看看有多少只狗狗拥有同样的特征。",
+  "36": "这里的排名可能与 KaspaCom 不同。我们把每只狗狗各项特征的稀有度相加，并把 “Laser” 和 “Lasers” 眼睛算作同一种特征。",
+  "37": "全部特征",
+  "38": "排序：最稀有优先",
+  "39": "排序：按狗狗编号",
+  "40": "显示更多",
+  "41": "排名方式",
+  "42": "每只狗狗根据其特征获得一个分数：拥有某个特征的狗狗越少，这个特征加的分越多。九类特征（背景、尾巴、皮肤、服装、配饰、嘴巴、鼻子、眼睛和头部）的分数相加，总分最高的排名第 1。这是收藏者常用的“稀有度分数”方法。特征数据来自该系列的链上元数据。稀有度仅供娱乐和收藏参考，不代表价格。",
+  "43": "仅有 287 只。找到属于你的那只。",
+  "44": "浏览 DOGK NFT →",
+  "46": "在 KaspaCom 查找 →",
+  "48": "Kaspa 的守护者。",
+  "49": "实用链接",
+  "50": "KCC-20 跨链桥",
+  "51": "在 KaspaCom 购买",
+  "52": "NFT 收藏系列",
+  "53": "NFT 稀有度",
+  "54": "表情包生成器",
+  "55": "行情图表",
+  "56": "媒体资料包",
+  "57": "社交媒体",
+  "61": "免责声明",
+  "62": "Dagknight Dog 是一种投机性 Meme 币，不承诺任何财务回报，价格可能大幅波动。交易 Meme 币具有高风险。",
+  "63": "版权所有 © 2026 DagKnight Dog | 保留所有权利。"
+ },
+ "js": [
+  [
+   "var D,ALL=[],shown=48,HOOD=['Hoodie','Kas Hoodie'];",
+   "var D,ALL=[],shown=48,HOOD=['Hoodie','Kas Hoodie'];var TT={Background:'背景',Tail:'尾巴',Skin:'皮肤',Clothing:'服装',Accessories:'配饰',Mouth:'嘴巴',Nose:'鼻子',Eyes:'眼睛',Head:'头部'};function tt(t){return TT[t]||t}"
+  ],
+  [
+   "<span>Dog #'+it.id+'</span></div><div class=\"sc\">Rank '+it.rank+' of '+D.total+'</div>",
+   "<span>狗狗 #'+it.id+'</span></div><div class=\"sc\">排名 '+it.rank+' / '+D.total+'</div>"
+  ],
+  [
+   "esc(r.v)+' · '+r.n+' of '+D.total+'</span>'",
+   "esc(r.v)+' · '+r.n+' / '+D.total+'</span>'"
+  ],
+  [
+   "document.getElementById('dT').textContent='Dog #'+it.id;",
+   "document.getElementById('dT').textContent='狗狗 #'+it.id;"
+  ],
+  [
+   "'Rarity rank '+it.rank+' of '+D.total+' · score '+it.score",
+   "'稀有度排名 '+it.rank+' / '+D.total+' · 分数 '+it.score"
+  ],
+  [
+   "'<tr><td>'+esc(a.t)+'<br><b>'+esc(a.v)+'</b></td><td>'+a.n+' of '+D.total+' ('",
+   "'<tr><td>'+esc(tt(a.t))+'<br><b>'+esc(a.v)+'</b></td><td>'+a.n+' / '+D.total+' ('"
+  ],
+  [
+   "'Showing '+Math.min(shown,L.length)+' of '+D.total+' dogs':L.length+' dog'+(L.length===1?'':'s')+' match'",
+   "'显示 '+Math.min(shown,L.length)+' / '+D.total+' 只狗狗':'共 '+L.length+' 只狗狗符合条件'"
+  ],
+  [
+   "' eyes · '+a.n+' of '+d.total+'</span>'",
+   "' 眼睛 · '+a.n+' / '+d.total+'</span>'"
+  ],
+  [
+   "'Only '+LZ.length+' of the '+d.total+' DagKnight Dogs have laser eyes. Here they are, rarest first.'",
+   "'在 '+d.total+' 只 DagKnight Dog 中，只有 '+LZ.length+' 只拥有激光眼。以下按稀有度从高到低排列。'"
+  ],
+  [
+   "'Only '+H.length+' of the '+d.total+' DagKnight Dogs wear a hoodie. Here they are, rarest first.'",
+   "'在 '+d.total+' 只 DagKnight Dog 中，只有 '+H.length+' 只穿着连帽衫。以下按稀有度从高到低排列。'"
+  ],
+  [
+   "og.label=t;",
+   "og.label=tt(t);"
+  ],
+  [
+   "Rarity data could not load. Please refresh.",
+   "稀有度数据加载失败，请刷新页面。"
+  ]
+ ]
+}
