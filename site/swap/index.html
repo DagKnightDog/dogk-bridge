@@ -619,7 +619,9 @@
       show("depositBtn", false); show("swapBtn", false); show("confirmBox", false);
       startPolling();
     } catch (e) {
-      fail("swapErr", `Deposit not sent: ${e && (e.message || e)}. Your burn is safe; send the deposit whenever you are ready.`);
+      const msg = String(e && (e.message || e));
+      if (/storage mass/i.test(msg)) fail("swapErr", "KasWare could not build the deposit because your KAS is split into small pieces (\"storage mass exceeds maximum\"). Fix: in KasWare, send your whole KAS balance to your own address (Send, paste your own address, press Max). Wait a few seconds, then press Send the 0.7 KAS deposit again. Your burn is safe; the bridge waits for your deposit.");
+      else fail("swapErr", `Deposit not sent: ${msg}. Your burn is safe; send the deposit whenever you are ready.`);
       await refresh();
     }
   }

@@ -620,7 +620,9 @@
       show("depositBtn", false); show("swapBtn", false); show("confirmBox", false);
       startPolling();
     } catch (e) {
-      fail("swapErr", `押金未发送：${e && (e.message || e)}。你的销毁是安全的，随时准备好后再发送押金即可。`);
+      const msg = String(e && (e.message || e));
+      if (/storage mass/i.test(msg)) fail("swapErr", "KasWare 无法生成押金交易，因为你的 KAS 被拆分成了很多小额（storage mass exceeds maximum）。解决方法：在 KasWare 中把全部 KAS 发送到你自己的地址（发送，粘贴你自己的地址，点 Max）。等几秒，再点“发送 0.7 KAS 押金”。你的销毁是安全的，桥会等待你的押金。");
+      else fail("swapErr", `押金未发送：${msg}。你的销毁是安全的，准备好后再发送押金即可。`);
       await refresh();
     }
   }
