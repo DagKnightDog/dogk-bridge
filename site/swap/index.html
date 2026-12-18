@@ -81,6 +81,13 @@
   .mig .stats div { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
   .mig .stats b { display: block; font: 800 22px "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; }
   .mig .stats small { color: var(--muted); font-size: 12.5px; }
+  .drop { margin-top: 18px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(90deg, rgba(246,196,83,.14), rgba(246,196,83,.04)); border: 1px solid rgba(246,196,83,.4); }
+  .drop .dt { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 700; color: #f8dc9a; }
+  .drop .dt b { font: 800 20px "Bricolage Grotesque", sans-serif; color: var(--text); font-variant-numeric: tabular-nums; }
+  .drop .db { height: 10px; margin-top: 10px; border-radius: 999px; background: rgba(234,255,250,.07); overflow: hidden; }
+  .drop .db i { display: block; height: 100%; width: 0; min-width: 10px; border-radius: 999px; background: linear-gradient(90deg, #f6c453, #ffe3a1); transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
+  .drop .you { margin-top: 10px; font-weight: 700; color: var(--accent); }
+  .drop small { display: block; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
   @media (max-width: 600px) { .mig .pct { font-size: 34px; } .mig .stats b { font-size: 18px; } }
   .status.open { background: rgba(73,234,203,.10); border-color: rgba(73,234,203,.4); color: var(--accent); }
   .status i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: blink 1.6s infinite; }
@@ -229,6 +236,7 @@
       <div class="bar" role="progressbar" aria-label="Migration progress" aria-valuemin="0" aria-valuemax="100" id="migBar"><div class="fill" id="migFill"></div></div>
       <div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
       <div class="stats"><div><b id="migAmt">…</b><small>DOGK migrated</small></div><div><b id="migSwaps">…</b><small>swaps</small></div><div><b id="migWallets">…</b><small>wallets</small></div></div>
+      <div class="drop" id="dropBox"><div class="dt"><span>🎁 The first 200 wallets to fully migrate get a free DOGK NFT</span><span><b id="dropN">…</b> / 200 spots taken</span></div><div class="db"><i id="dropFill"></i></div><div class="you hidden" id="dropYou"></div><small>One DOGK NFT per wallet, sent from the project wallet in batches. The wallet must have held KRC-20 DOGK before 9:30 am AEDT, 19 Dec 2026, and swap its full balance. Wallets created after that time don't qualify.</small></div>
       <div class="sub" style="margin-top:12px">Live from the Kaspa chain · updates every minute</div>
     </section>
 
@@ -407,11 +415,12 @@
     try {
       let total = 0n, swaps = 0, next = "";
       const wallets = new Set();
+      const first = new Map();
       for (let page = 0; page < 40; page++) {
         const d = await getJSON(`${C.kasplex}/v1/krc20/oplist?tick=${C.tick}&address=${C.burn}${next ? `&next=${next}` : ""}`);
         for (const op of d.result || []) {
           if (String(op.op).toLowerCase() === "transfer" && op.to === C.burn && op.opAccept === "1" && !op.opError && Number(op.mtsAdd) >= C.opens * 1000) {
-            total += BigInt(op.amt); swaps++; wallets.add(op.from);
+            total += BigInt(op.amt); swaps++; wallets.add(op.from); const ts = Number(op.mtsAdd); if (!first.has(op.from) || first.get(op.from) > ts) first.set(op.from, ts);
           }
         }
         next = d.next;
@@ -425,6 +434,12 @@
       $("migAmt").textContent = fmt(total).split(".")[0];
       $("migSwaps").textContent = swaps.toLocaleString();
       $("migWallets").textContent = wallets.size.toLocaleString();
+      const order = [...first.entries()].filter(([a]) => a !== "kaspa:qryltc45cpydk8ugtk8g3p3ngzgpgg4f3k9m8zh0qyf5mg5u2tfjy5u3r3gw4").sort((a, b) => a[1] - b[1]).map(([a]) => a);
+      const taken = Math.min(200, order.length);
+      $("dropN").textContent = taken; $("dropFill").style.width = (taken / 2) + "%";
+      const pos = account ? order.indexOf(account) + 1 : 0;
+      if (pos > 0 && pos <= 200) { $("dropYou").textContent = "🎉 This wallet is #{n} of 200: a DOGK NFT is reserved for you.".replace("{n}", pos); show("dropYou"); }
+      else if (taken >= 200) { $("dropYou").textContent = "All 200 NFT spots are taken, but the 1:1 swap is still open."; show("dropYou"); }
     } catch (e) { /* keep the last numbers; try again next minute */ }
   }
   loadProgress(); setInterval(loadProgress, 60000);
@@ -449,6 +464,7 @@
         return;
       }
       account = accts[0];
+      loadProgress();
       $("addr").textContent = account;
       show("connectPanel", false); show("walletPanel"); show("swapPanel"); show("historyPanel");
       window.kasware.on && window.kasware.on("accountsChanged", () => location.reload());
