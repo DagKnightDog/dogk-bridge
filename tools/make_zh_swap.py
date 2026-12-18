@@ -42,7 +42,6 @@ R = [
     ('content="Swap your KRC-20 DOGK for the same amount of KCC-20 DOGK, one for one, straight to your KasWare wallet."',
      'content="将你的 KRC-20 DOGK 一比一兑换为等量的 KCC-20 DOGK，直接发送到你的 KasWare 钱包。"'),
     # header nav
-    ('<a href="/#first">First Dog</a>', '<a href="/zh/#first">第一只狗</a>'),
     ('<a href="/#bridge">KCC-20 Bridge</a>', '<a href="/zh/#bridge">KCC-20 跨链桥</a>'),
     ('<a href="/#story">Story</a>', '<a href="/zh/#story">故事</a>'),
     ('<a href="/#tokenomics">Tokenomics</a>', '<a href="/zh/#tokenomics">代币经济</a>'),

@@ -1,6 +1,5 @@
 COMMON = [
     # header nav
-    ('<a href="/#first">First Dog</a>', '<a href="/zh/#first">第一只狗</a>'),
     ('<a href="/#bridge">KCC-20 Bridge</a>', '<a href="/zh/#bridge">KCC-20 跨链桥</a>'),
     ('<a href="/#story">Story</a>', '<a href="/zh/#story">故事</a>'),
     ('<a href="/#tokenomics">Tokenomics</a>', '<a href="/zh/#tokenomics">代币经济</a>'),
