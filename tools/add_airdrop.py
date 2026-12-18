@@ -9,8 +9,8 @@ CSS=CSS_A+"""  .drop { margin-top: 18px; padding: 14px 16px; border-radius: 16px
   .drop .you { margin-top: 10px; font-weight: 700; color: var(--accent); }
   .drop small { display: block; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
 """
-T={"en":dict(t="🎁 The first 200 wallets to fully migrate get a free DOGK NFT",spots="spots taken",terms="One DOGK NFT per wallet, sent from the project wallet in batches. The wallet must have held KRC-20 DOGK before 9:30 am AEDT, 19 Dec 2026, and swap its full balance. Wallets created after that time don't qualify.",you="🎉 This wallet is #{n} of 200: a DOGK NFT is reserved for you.",late="All 200 NFT spots are taken, but the 1:1 swap is still open."),
-   "zh":dict(t="🎁 前 200 个完成全部迁移的钱包可免费获得一枚 DOGK NFT",spots="名额已领",terms="每个钱包一枚 DOGK NFT，由项目钱包分批发放。钱包须在 2026 年 12 月 19 日上午 9:30（澳东时间）之前持有 KRC-20 DOGK，并兑换全部余额。之后新建的钱包不符合条件。",you="🎉 此钱包排名第 {n} / 200：已为你预留一枚 DOGK NFT。",late="200 个 NFT 名额已满，但 1:1 兑换仍然开放。")}
+T={"en":dict(t="🎁 The first 200 wallets to fully migrate get a free DOGK NFT",spots="spots taken",terms="One DOGK NFT per wallet, sent from the project wallet after the swap closes on 17 March 2027. The wallet must have held KRC-20 DOGK before 9:30 am AEDT, 19 Dec 2026, and swap its full balance. Wallets created after that time don't qualify.",you="🎉 This wallet is #{n} of 200: a DOGK NFT is reserved for you.",late="All 200 NFT spots are taken, but the 1:1 swap is still open."),
+   "zh":dict(t="🎁 前 200 个完成全部迁移的钱包可免费获得一枚 DOGK NFT",spots="名额已领",terms="每个钱包一枚 DOGK NFT，将在 2027 年 3 月 17 日兑换结束后由项目钱包发放。钱包须在 2026 年 12 月 19 日上午 9:30（澳东时间）之前持有 KRC-20 DOGK，并兑换全部余额。之后新建的钱包不符合条件。",you="🎉 此钱包排名第 {n} / 200：已为你预留一枚 DOGK NFT。",late="200 个 NFT 名额已满，但 1:1 兑换仍然开放。")}
 def html(t): return f"""      <div class="drop" id="dropBox"><div class="dt"><span>{t['t']}</span><span><b id="dropN">…</b> / 200 {t['spots']}</span></div><div class="db"><i id="dropFill"></i></div><div class="you hidden" id="dropYou"></div><small>{t['terms']}</small></div>
 """
 H_A='      <div class="sub" style="margin-top:12px">'
