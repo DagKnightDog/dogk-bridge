@@ -150,6 +150,8 @@
     footer.site .foot { grid-template-columns:1fr 1fr; }
   }
   .lang-sw{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid rgba(73,234,203,.35);border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;color:#eafffa;white-space:nowrap}.lang-sw:hover{border-color:#49EACB;background:rgba(73,234,203,.08)}@media (max-width:860px){.lang-sw{margin-left:auto;padding:6px 10px}.lang-sw + .btn{display:none}}
+  .kron-cta { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0 10px; padding: 10px 16px; border-radius: 14px; background: #49EACB; color: #062a24; font-weight: 800; text-decoration: none; }
+  .kron-cta:hover { filter: brightness(1.08); }
   .hidden { display: none !important; }
   @media (max-width: 820px) {
     .hero { grid-template-columns: 1fr; padding-top: 36px; }
@@ -195,6 +197,7 @@
       <p>Burn your KRC-20 <span class="tk">DOGK</span> and receive the same amount of KCC-20 DOGK, Kaspa's new native token standard, straight to the same wallet.</p>
       <div class="chips"><span>1 : 1</span><span>No fee to the project</span><span>Supply capped at 2.27B</span><span>Open until 17 Mar 2027</span></div>
       <div class="status" id="status"><i></i><span id="statusLbl">Opens in</span> <b id="statusVal">…</b></div>
+      <a class="kron-cta" href="https://kron.technology/token/9ce23bf7b73a24e288e6b61f55a4097f4bb17ab3e0df66d720163ca58df4a045" target="_blank" rel="noopener">📈 KCC-20 DOGK is trading on KRON →</a>
     </div>
     <div class="scene" aria-hidden="true">
       <div class="glow"></div>
@@ -288,6 +291,8 @@
       <p id="windowTxt">Until 17 March 2027.</p>
       <h3>Which token is the official KCC-20 DOGK?</h3>
       <p>Only this one. Token ID: <code style="word-break:break-all;color:var(--accent)">9ce23bf7b73a24e288e6b61f55a4097f4bb17ab3e0df66d720163ca58df4a045</code>. Any other "DOGK" on KCC-20 is not ours.</p>
+      <h3>Where can I trade KCC-20 DOGK?</h3>
+      <p>On <a href="https://kron.technology/token/9ce23bf7b73a24e288e6b61f55a4097f4bb17ab3e0df66d720163ca58df4a045" target="_blank" rel="noopener">KRON</a>, the audited DEX that runs directly on Kaspa L1. Check the token ID matches the one above before you trade.</p>
       <h3>Can I check the bridge?</h3>
       <p>The bridge code is public at <a href="https://github.com/DagKnightDog/dogk-bridge" target="_blank" rel="noopener">github.com/DagKnightDog/dogk-bridge</a>. It pays a burn only after checking it on chain itself, and it can never pay more than was burned.</p>
     </section>
