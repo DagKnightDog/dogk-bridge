@@ -69,6 +69,20 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
   .chips span { background: rgba(73,234,203,.08); border: 1px solid rgba(73,234,203,.22); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
   .status { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; background: rgba(246,196,83,.10); border: 1px solid rgba(246,196,83,.35); color: #f8dc9a; border-radius: 14px; padding: 10px 16px; font-weight: 600; }
+  .mig { margin-top: 0; }
+  .mig .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .mig .pct { font: 800 44px/1 "Bricolage Grotesque", sans-serif; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .mig .sub { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .mig .bar { position: relative; height: 22px; margin-top: 18px; border-radius: 999px; background: rgba(234,255,250,.06); border: 1px solid var(--line); overflow: hidden; }
+  .mig .fill { position: absolute; inset: 0 auto 0 0; width: 0; min-width: 22px; border-radius: 999px; background: linear-gradient(90deg, #2bbfa3, #49eacb 70%, #b8fff0); box-shadow: 0 0 18px rgba(73,234,203,.55); transition: width 1.6s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+  .mig .fill::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 10px, transparent 10px 22px); animation: migrun 1.2s linear infinite; }
+  @keyframes migrun { to { background-position: 44px 0; } }
+  .mig .ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .mig .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .mig .stats div { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .mig .stats b { display: block; font: 800 22px "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; }
+  .mig .stats small { color: var(--muted); font-size: 12.5px; }
+  @media (max-width: 600px) { .mig .pct { font-size: 34px; } .mig .stats b { font-size: 18px; } }
   .status.open { background: rgba(73,234,203,.10); border-color: rgba(73,234,203,.4); color: var(--accent); }
   .status i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: blink 1.6s infinite; }
   .status b { font: 800 20px "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; color: var(--text); }
@@ -209,6 +223,16 @@
   </section>
 
   <main>
+    <!-- Migration progress -->
+    <section class="panel mig" id="migPanel">
+      <h2>迁移进度</h2>
+      <div class="top"><div><div class="pct" id="migPct">…</div><div class="sub">的 DOGK 已迁移到 KCC-20</div></div><div class="sub" id="migOf">加载中…</div></div>
+      <div class="bar" role="progressbar" aria-label="迁移进度" aria-valuemin="0" aria-valuemax="100" id="migBar"><div class="fill" id="migFill"></div></div>
+      <div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      <div class="stats"><div><b id="migAmt">…</b><small>已迁移 DOGK</small></div><div><b id="migSwaps">…</b><small>次兑换</small></div><div><b id="migWallets">…</b><small>个钱包</small></div></div>
+      <div class="sub" style="margin-top:12px">实时链上数据 · 每分钟更新</div>
+    </section>
+
     <!-- Connect -->
     <section class="panel" id="connectPanel">
       <div class="row">
@@ -376,6 +400,35 @@
     else { el.classList.remove("open"); $("statusLbl").textContent = "兑换"; $("statusVal").textContent = "已关闭"; }
   }
   tickStatus(); setInterval(tickStatus, 1000);
+
+  // ----------------------------------------------------------------------- migration progress
+  const SUPPLY = 227000000000000000n; // 2.27B DOGK, 8 decimals
+  const short = v => { const n = Number(v) / 1e8; return n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : n.toFixed(0); };
+  async function loadProgress() {
+    try {
+      let total = 0n, swaps = 0, next = "";
+      const wallets = new Set();
+      for (let page = 0; page < 40; page++) {
+        const d = await getJSON(`${C.kasplex}/v1/krc20/oplist?tick=${C.tick}&address=${C.burn}${next ? `&next=${next}` : ""}`);
+        for (const op of d.result || []) {
+          if (String(op.op).toLowerCase() === "transfer" && op.to === C.burn && op.opAccept === "1" && !op.opError && Number(op.mtsAdd) >= C.opens * 1000) {
+            total += BigInt(op.amt); swaps++; wallets.add(op.from);
+          }
+        }
+        next = d.next;
+        if (!next || !(d.result || []).length) break;
+      }
+      const pct = Number(total * 1000000n / SUPPLY) / 10000;
+      $("migPct").textContent = (pct < 10 ? pct.toFixed(2) : pct.toFixed(1)) + "%";
+      $("migOf").textContent = `${short(total)} / 2.27B DOGK 已迁移`;
+      $("migFill").style.width = Math.min(100, pct) + "%";
+      $("migBar").setAttribute("aria-valuenow", pct.toFixed(2));
+      $("migAmt").textContent = fmt(total).split(".")[0];
+      $("migSwaps").textContent = swaps.toLocaleString();
+      $("migWallets").textContent = wallets.size.toLocaleString();
+    } catch (e) { /* keep the last numbers; try again next minute */ }
+  }
+  loadProgress(); setInterval(loadProgress, 60000);
 
   function windowState() {
     const now = Date.now() / 1000;
