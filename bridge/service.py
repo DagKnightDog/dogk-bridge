@@ -30,6 +30,8 @@ from .minter import Minter
 log = logging.getLogger("bridge")
 
 # How long an indexer may lag behind the others before we treat it as a fault.
+UNKNOWN_RETRIES = 4          # unknown mint outcomes for one burn before pausing
+UNKNOWN_RETRY_SECONDS = 120   # wait this long before retrying after an unknown outcome
 DEPOSIT_POLL_SECONDS = 60     # poll the deposit API at most once a minute
 DEPOSIT_BACKOFF_MAX = 600     # after errors (e.g. HTTP 429) back off up to 10 minutes
 DEPOSIT_LOOKBACK = 3600       # re-scan the last hour of deposits each poll
@@ -60,6 +62,7 @@ class Bridge:
         self._dep_next = 0.0
         self._dep_backoff = 0.0
         self._dep_since: int | None = None
+        self._mint_next = 0.0
 
     # ------------------------------------------------------------------ start
     def startup(self) -> None:
@@ -197,6 +200,8 @@ class Bridge:
     # ------------------------------------------------------------------- mint
     def _mint_pending(self, route: TokenRoute) -> tuple[int, int]:
         done = waiting = 0
+        if self.clock() < self._mint_next:
+            return done, waiting  # cooling down after an unknown outcome
         for row in self.ledger.pending(route.tick):
             if self.ledger.paused():
                 break
@@ -224,8 +229,21 @@ class Bridge:
                 self.ledger.mark_failed(row["burn_txid"], res.error or "failed")
                 log.warning("mint failed (will retry) %s: %s", row["burn_txid"], res.error)
             else:
-                self.ledger.mark_needs_review(row["burn_txid"], res.error or "unknown outcome")
-                self.ledger.pause(f"unknown mint outcome for {row['burn_txid']}")
-                self.alert(f"PAUSED: unknown mint outcome for burn {row['burn_txid']}: {res.error}")
+                # Outcome unknown (a timeout, a slow node). Retrying the same burn is safe: the
+                # payout tool keeps the signed transaction as "pending" and, on the next call,
+                # finishes or resubmits exactly that transaction before anything else. It spends
+                # the one reserve coin, so it can never pay twice. Only pause when that can't
+                # settle it after several tries, or when the tool asks for a hand check.
+                err = res.error or "unknown outcome"
+                tries = row["attempts"] + 1
+                if "by hand" in err or tries >= UNKNOWN_RETRIES:
+                    self.ledger.mark_needs_review(row["burn_txid"], err)
+                    self.ledger.pause(f"unknown mint outcome for {row['burn_txid']}")
+                    self.alert(f"PAUSED: unknown mint outcome for burn {row['burn_txid']} after {tries} tries: {err}")
+                else:
+                    self.ledger.mark_failed(row["burn_txid"], f"unknown outcome, will retry: {err}")
+                    self._mint_next = self.clock() + UNKNOWN_RETRY_SECONDS
+                    log.warning("mint outcome unknown for %s (try %d); retrying in %ds: %s",
+                                row["burn_txid"], tries, UNKNOWN_RETRY_SECONDS, err)
                 break
         return done, waiting

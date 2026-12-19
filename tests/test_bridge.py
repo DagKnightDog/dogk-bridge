@@ -119,13 +119,37 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(h.ledger.get("tx1")["status"], "minted")
         self.assertEqual(len(h.minter.calls), 2)
 
-    def test_unknown_mint_outcome_pauses_and_never_retries(self):
+    def test_unknown_mint_outcome_retries_the_same_burn_after_a_cool_down(self):
         h = Harness([burn("tx1"), burn("tx2")], minter=FakeMinter([MintResult("unknown", error="timeout")]))
+        h.bridge.run_once()
+        self.assertEqual(h.ledger.get("tx1")["status"], "failed")
+        self.assertFalse(h.ledger.paused())
+        h.bridge.run_once()                      # still cooling down: no new mint
+        self.assertEqual(len(h.minter.calls), 1)
+        h.bridge._mint_next = 0.0                # cool-down over
+        h.bridge.run_once()
+        self.assertEqual([c[3] for c in h.minter.calls], ["tx1", "tx1", "tx2"])  # tx1 retried first
+        self.assertEqual(h.ledger.get("tx1")["status"], "minted")
+        self.assertEqual(h.ledger.get("tx2")["status"], "minted")
+
+    def test_unknown_mint_outcome_pauses_after_repeated_tries(self):
+        from bridge.service import UNKNOWN_RETRIES
+        h = Harness([burn("tx1")], minter=FakeMinter([MintResult("unknown", error="timeout")] * UNKNOWN_RETRIES))
+        for _ in range(UNKNOWN_RETRIES):
+            h.bridge._mint_next = 0.0
+            h.bridge.run_once()
+        self.assertEqual(h.ledger.get("tx1")["status"], "needs_review")
+        self.assertTrue(h.ledger.paused())
+        h.bridge._mint_next = 0.0
+        h.bridge.run_once()
+        self.assertEqual(len(h.minter.calls), UNKNOWN_RETRIES)
+
+    def test_hand_check_from_the_payout_tool_pauses_at_once(self):
+        err = "the reserve coin is spent but the pending payout's coin is not there; check by hand"
+        h = Harness([burn("tx1")], minter=FakeMinter([MintResult("unknown", error=err)]))
         h.bridge.run_once()
         self.assertEqual(h.ledger.get("tx1")["status"], "needs_review")
         self.assertTrue(h.ledger.paused())
-        h.bridge.run_once()
-        self.assertEqual(len(h.minter.calls), 1)  # tx2 not minted while paused, tx1 never retried
 
     def test_crash_mid_mint_parks_burn_on_restart(self):
         h = Harness([burn()])
