@@ -54,8 +54,8 @@ def parse_tx(tx: dict, deposit_address: str) -> Deposit | None:
 
 
 class KaspaRestDeposits:
-    PAGE = 200
-    MAX_PAGES = 25
+    PAGE = 50
+    MAX_PAGES = 100
 
     def __init__(self, base_url: str, timeout: float = 20.0):
         self.base = base_url.rstrip("/")

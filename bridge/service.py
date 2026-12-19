@@ -30,6 +30,9 @@ from .minter import Minter
 log = logging.getLogger("bridge")
 
 # How long an indexer may lag behind the others before we treat it as a fault.
+DEPOSIT_POLL_SECONDS = 60     # poll the deposit API at most once a minute
+DEPOSIT_BACKOFF_MAX = 600     # after errors (e.g. HTTP 429) back off up to 10 minutes
+DEPOSIT_LOOKBACK = 3600       # re-scan the last hour of deposits each poll
 LAG_GRACE_SECONDS = 600
 
 
@@ -53,6 +56,10 @@ class Bridge:
         self.clock = clock
         self.deposits = deposits
         self.verifier = verifier
+        # deposit polling is throttled: the public REST API rate-limits (HTTP 429)
+        self._dep_next = 0.0
+        self._dep_backoff = 0.0
+        self._dep_since: int | None = None
 
     # ------------------------------------------------------------------ start
     def startup(self) -> None:
@@ -134,13 +141,20 @@ class Bridge:
     def _discover_deposits(self) -> int:
         if self.deposits is None or not any(r.deposit_sompi > 0 for r in self.cfg.routes):
             return 0
-        since = min(r.opens_at for r in self.cfg.routes if r.deposit_sompi > 0)
+        now = self.clock()
+        if now < self._dep_next:
+            return 0
+        opens = min(r.opens_at for r in self.cfg.routes if r.deposit_sompi > 0)
+        since = max(opens, self._dep_since or opens)
         try:
             found = self.deposits.deposits_to(self.cfg.deposit_address, since)
         except DepositError as e:
-            log.warning("deposits unavailable: %s", e)
+            self._dep_backoff = min(DEPOSIT_BACKOFF_MAX, max(DEPOSIT_POLL_SECONDS, self._dep_backoff * 2))
+            self._dep_next = now + self._dep_backoff
+            log.warning("deposits unavailable (retry in %ds): %s", self._dep_backoff, e)
             return 0
-        now = self.clock()
+        self._dep_backoff = 0.0
+        self._dep_next = now + DEPOSIT_POLL_SECONDS
         new = 0
         for d in found:
             if now - d.timestamp < self.cfg.confirm_seconds:
@@ -148,6 +162,9 @@ class Bridge:
             if self.ledger.record_deposit(d.txid, d.sender, d.amount, d.timestamp):
                 new += 1
                 log.info("deposit %s of %s sompi from %s", d.txid, d.amount, d.sender)
+        if found:
+            # next time only look back an hour from the newest deposit seen: one small page
+            self._dep_since = max(since, max(d.timestamp for d in found) - DEPOSIT_LOOKBACK)
         return new
 
     def _eligible(self, route: TokenRoute, b: Burn, now: float) -> bool:

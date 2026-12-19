@@ -39,6 +39,12 @@ class DepositBridge:
         self.alerts = []
         self.bridge = Bridge(self.cfg, self.ledger, [FakeIndexer("a", burns), FakeIndexer("b", burns)],
                              self.minter, self.alerts.append, clock=lambda: NOW, deposits=self.source)
+        # the clock is frozen here, so lift the once-a-minute deposit throttle before each poll
+        run = self.bridge.run_once
+        def run_once():
+            self.bridge._dep_next = 0.0
+            return run()
+        self.bridge.run_once = run_once
 
 
 class DepositTests(unittest.TestCase):
@@ -109,3 +115,27 @@ class ParseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DepositThrottleTests(unittest.TestCase):
+    def test_rate_limited_api_backs_off_then_recovers(self):
+        from bridge.service import DEPOSIT_POLL_SECONDS
+        h = DepositBridge(burns=[], deposits=[])
+        calls = []
+        real = h.source.deposits_to
+        def flaky(address, since):
+            calls.append(since)
+            if len(calls) == 1:
+                from bridge.deposits import DepositError
+                raise DepositError("deposit API: HTTP Error 429: Too Many Requests")
+            return real(address, since)
+        h.source.deposits_to = flaky
+        b = h.bridge
+        b._discover_deposits()                 # 429 -> back off
+        self.assertEqual(len(calls), 1)
+        b._discover_deposits()                 # still backing off: no call
+        self.assertEqual(len(calls), 1)
+        b._dep_next = 0.0
+        b._discover_deposits()                 # recovers
+        self.assertEqual(len(calls), 2)
+        self.assertGreaterEqual(b._dep_next - NOW, DEPOSIT_POLL_SECONDS)
