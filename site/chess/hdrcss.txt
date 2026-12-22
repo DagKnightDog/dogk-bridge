@@ -1,0 +1,44 @@
+  /* ---- site header & footer (same as dagknightdog.com) ---- */
+  header.site, footer.site { --bg2:#062a29; --line:rgba(73,234,203,.18); --teal:#49EACB; --ink:#eafffa; --muted:#9cc7bf; color:var(--ink); font-family:Inter, system-ui, sans-serif; line-height:1.5; }
+  header.site a, footer.site a { color:inherit; }
+  header.site img, footer.site img { max-width:100%; display:block; }
+  header.site .wrap, footer.site .wrap { width:min(1180px, 100% - 32px); max-width:none; margin-inline:auto; padding:0; display:block; height:auto; }
+  header.site { position:sticky; top:0; z-index:20; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); background:rgba(4,32,31,.72); border-bottom:1px solid var(--line); }
+  header.site .nav { display:flex; align-items:center; gap:20px; height:72px; }
+  header.site .brand, footer.site .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:"Bricolage Grotesque", Inter, sans-serif; font-weight:800; font-size:20px; color:var(--ink); }
+  header.site .brand img, footer.site .brand img { width:40px; height:40px; border-radius:0; }
+  header.site .links { display:flex; gap:26px; margin-left:auto; font-weight:600; font-size:15px; }
+  header.site .links a { text-decoration:none; color:var(--muted); margin:0; }
+  header.site .links a:hover { color:var(--ink); }
+  header.site .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 18px; border-radius:14px; font-weight:700; text-decoration:none; background:var(--teal); color:#032423; transition:transform .15s, background .15s; }
+  header.site .btn:hover { transform:translateY(-2px); background:#7ff3dc; }
+  header.site .menu { display:none; margin-left:auto; background:none; border:1px solid var(--line); color:var(--ink); border-radius:12px; width:46px; height:46px; font-size:20px; cursor:pointer; padding:0; }
+  header.site .ndrop { position:relative; display:flex; align-items:center; }
+  header.site .ndrop-t span { font-size:11px; margin-left:3px; }
+  header.site .ndrop-m { display:none; position:absolute; top:100%; left:-14px; min-width:170px; padding:8px; margin-top:10px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; box-shadow:0 16px 40px rgba(0,0,0,.35); flex-direction:column; gap:2px; z-index:30; }
+  header.site .ndrop-m::before { content:""; position:absolute; left:0; right:0; top:-12px; height:12px; }
+  header.site .ndrop:hover .ndrop-m, header.site .ndrop:focus-within .ndrop-m { display:flex; }
+  header.site .ndrop-m a { padding:9px 12px; border-radius:10px; color:var(--muted); }
+  header.site .ndrop-m a:hover { background:rgba(73,234,203,.1); color:var(--ink); }
+  footer.site { border-top:1px solid var(--line); padding:56px 0 36px; margin-top:40px; background:var(--bg2); font-size:16px; }
+  footer.site .foot { display:grid; grid-template-columns:1.4fr 1fr 1fr 1.6fr; gap:32px; }
+  footer.site .foot h4 { margin:0 0 12px; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); font-family:Inter, sans-serif; }
+  footer.site .foot ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  footer.site .foot a { color:var(--muted); text-decoration:none; }
+  footer.site .foot a:hover { color:var(--ink); }
+  footer.site .foot p { color:var(--muted); margin:0; font-size:14.5px; }
+  footer.site .copy { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
+  @media (max-width: 860px) {
+    header.site .links { display:none; position:absolute; top:72px; left:0; right:0; flex-direction:column; gap:0; background:var(--bg2); border-bottom:1px solid var(--line); padding:8px 16px 16px; }
+    header.site .links.open { display:flex; }
+    header.site .links a { padding:12px 0; border-bottom:1px solid var(--line); }
+    header.site .menu { display:block; }
+    header.site .nav .btn { display:none; }
+    header.site .ndrop { flex-direction:column; align-items:stretch; }
+    header.site .ndrop-m { display:flex; position:static; margin:0; padding:0 0 0 14px; background:none; border:0; box-shadow:none; min-width:0; }
+    header.site .ndrop-m::before { display:none; }
+    header.site .ndrop-m a { border-radius:0; padding:12px 0; border-bottom:1px solid var(--line); }
+    header.site .ndrop-t span { display:none; }
+    footer.site .foot { grid-template-columns:1fr 1fr; }
+  }
+  .lang-sw{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid rgba(73,234,203,.35);border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;color:#eafffa;white-space:nowrap}.lang-sw:hover{border-color:#49EACB;background:rgba(73,234,203,.08)}@media (max-width:860px){.lang-sw{margin-left:auto;padding:6px 10px}.lang-sw + .btn{display:none}}
