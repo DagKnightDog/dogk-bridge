@@ -71,6 +71,7 @@
       if (pc) {
         d.appendChild(img(pc, 'pc'));
         d.dataset.name = NAME[pc[0]] + ' ' + DogPieces.NAMES[pc[1]];
+        if (pc[1] !== 'P' && $('lettersOn').checked) { var bd = document.createElement('span'); bd.className = 'badge ' + pc[0]; bd.textContent = pc[1]; d.appendChild(bd); }
         if (pc[0] === g.turn && myTurn()) d.classList.add('mine');
       }
       boardEl.appendChild(d);
@@ -534,6 +535,8 @@
   // ---------- start ----------
   DogPieces.ready(start);
   function start() {
+  $('lettersOn').checked = store('dogkChessLetters') !== false;
+  $('lettersOn').onchange = function () { store('dogkChessLetters', this.checked); render(); };
   // meet the pack
   'KQRBNP'.split('').forEach(function (t) { $('cast').appendChild(img('w' + t)); });
 

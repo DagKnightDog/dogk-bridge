@@ -63,6 +63,9 @@
   .sq.l .co { color: var(--dark); } .sq.d .co { color: var(--light); }
   .tip { position: absolute; z-index: 30; transform: translate(-50%, calc(-100% - 6px)); background: #062a29; color: var(--text); border: 1px solid rgba(73,234,203,.5); border-radius: 8px; padding: 4px 10px; font: 600 13px Inter, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
   .tip.below { transform: translate(-50%, 6px); }
+  .badge { position: absolute; top: 3%; right: 3%; z-index: 4; min-width: 26%; height: 26%; padding: 0 3%; border-radius: 999px; display: grid; place-items: center; font: 800 clamp(9px, 1.6vh, 14px)/1 Inter, sans-serif; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .badge.w { background: #eafffa; color: #0b3d38; border: 1.5px solid #0f6d62; }
+  .badge.b { background: #2b303d; color: #ffb27a; border: 1.5px solid #ff8a4c; }
   .ghost { position: fixed; pointer-events: none; z-index: 50; transform: translate(-50%,-50%) scale(1.12); filter: drop-shadow(0 10px 14px rgba(0,0,0,.4)); }
   .sq.drag .pc { opacity: .25; }
   .anim { position: absolute; z-index: 5; pointer-events: none; transition: left .18s ease, top .18s ease; }
@@ -181,7 +184,7 @@
         <button class="btn ghostb" id="flipBtn">Flip board</button>
         <button class="btn ghostb" id="resignBtn">Resign</button>
       </div>
-      <p class="note" id="soundRow"><label style="cursor:pointer"><input type="checkbox" id="soundOn" checked> Move sounds</label></p>
+      <p class="note" id="soundRow" style="display:flex;gap:18px;flex-wrap:wrap"><label style="cursor:pointer"><input type="checkbox" id="lettersOn" checked> Piece letters</label><label style="cursor:pointer"><input type="checkbox" id="soundOn" checked> Move sounds</label></p>
     </aside>
   </section>
 
