@@ -55,6 +55,7 @@
     var checkSq = null;
     if (g.inCheck()) checkSq = DogChess.sqName(g.kingSq(g.turn));
     boardEl.innerHTML = '';
+    if (typeof hideTip === 'function') hideTip();
     for (var i = 0; i < 64; i++) {
       var s = S.orient === 'w' ? i : 63 - i, name = DogChess.sqName(s), row = i >> 3, col = i & 7;
       var d = document.createElement('div');
@@ -69,6 +70,7 @@
       if (row === 7) { var f = document.createElement('span'); f.className = 'co f'; f.textContent = name[0]; d.appendChild(f); }
       if (pc) {
         d.appendChild(img(pc, 'pc'));
+        d.dataset.name = NAME[pc[0]] + ' ' + DogPieces.NAMES[pc[1]];
         if (pc[0] === g.turn && myTurn()) d.classList.add('mine');
       }
       boardEl.appendChild(d);
@@ -320,6 +322,27 @@
     if (sq && sq.dataset.sq !== d.from && S.targets.indexOf(sq.dataset.sq) >= 0) attempt(d.from, sq.dataset.sq);
   });
   window.addEventListener('pointercancel', function () { if (drag && drag.ghost) drag.ghost.remove(); drag = null; render(); });
+
+  // ---------- hover labels: name the piece under the mouse ----------
+  var tip = document.createElement('div'); tip.className = 'tip hidden'; wrapEl.appendChild(tip);
+  var tipSq = null;
+  function hideTip() { tip.classList.add('hidden'); tipSq = null; }
+  boardEl.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || drag) { hideTip(); return; }
+    var sq = e.target.closest('.sq');
+    if (!sq || !sq.dataset.name) { hideTip(); return; }
+    if (tipSq === sq.dataset.sq && !tip.classList.contains('hidden')) return;
+    tipSq = sq.dataset.sq;
+    var wr = wrapEl.getBoundingClientRect(), r = sq.getBoundingClientRect();
+    tip.textContent = sq.dataset.name;
+    tip.style.left = (r.left - wr.left + r.width / 2) + 'px';
+    tip.style.top = (r.top - wr.top) + 'px';
+    tip.classList.toggle('below', r.top - wr.top < 30);
+    if (tip.classList.contains('below')) tip.style.top = (r.bottom - wr.top) + 'px';
+    tip.classList.remove('hidden');
+  });
+  boardEl.addEventListener('pointerleave', hideTip);
+  boardEl.addEventListener('pointerdown', hideTip);
 
   // ---------- games ----------
   function save() {

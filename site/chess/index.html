@@ -61,6 +61,8 @@
   .sq .co.f { right: 4px; bottom: 2px; }
   .sq .co.r { left: 4px; top: 2px; }
   .sq.l .co { color: var(--dark); } .sq.d .co { color: var(--light); }
+  .tip { position: absolute; z-index: 30; transform: translate(-50%, calc(-100% - 6px)); background: #062a29; color: var(--text); border: 1px solid rgba(73,234,203,.5); border-radius: 8px; padding: 4px 10px; font: 600 13px Inter, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  .tip.below { transform: translate(-50%, 6px); }
   .ghost { position: fixed; pointer-events: none; z-index: 50; transform: translate(-50%,-50%) scale(1.12); filter: drop-shadow(0 10px 14px rgba(0,0,0,.4)); }
   .sq.drag .pc { opacity: .25; }
   .anim { position: absolute; z-index: 5; pointer-events: none; transition: left .18s ease, top .18s ease; }
@@ -271,8 +273,8 @@
   </div>
 </footer>
 
-<script src="engine.js?v=202612221818"></script>
-<script src="pieces.js?v=202612221818"></script>
-<script src="app.js?v=202612221818"></script>
+<script src="engine.js?v=202612221821"></script>
+<script src="pieces.js?v=202612221821"></script>
+<script src="app.js?v=202612221821"></script>
 </body>
 </html>
