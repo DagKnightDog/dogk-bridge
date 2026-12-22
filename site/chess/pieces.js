@@ -110,11 +110,90 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -2 100 100"><g stroke="' + c.line + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">' + o + '</g></svg>';
   }
 
+  // ---- logo-based pieces: the real DagKnight Dog logo is each piece's head ----
+  var LOGO = '/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp', HEADS = null;
+  function rgb2hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var M = Math.max(r, g, b), m = Math.min(r, g, b), h = 0, s = 0, l = (M + m) / 2; if (M !== m) { var d = M - m; s = l > .5 ? d / (2 - M - m) : d / (M + m); h = M === r ? (g - b) / d + (g < b ? 6 : 0) : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s, l]; }
+  function hsl2rgb(h, s, l) { h /= 360; function f(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; } if (!s) return [l * 255, l * 255, l * 255]; var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255]; }
+  function makeHeads(img) {
+    var w = 240, h = Math.round(img.naturalHeight * w / img.naturalWidth), out = {};
+    ['w', 'b'].forEach(function (col) {
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+      if (col === 'b') {
+        // Shadow pack: slate fur, gunmetal hood, orange trim, amber eyes
+        var d = x.getImageData(0, 0, w, h), a = d.data;
+        for (var i = 0; i < a.length; i += 4) {
+          if (!a[i + 3]) continue;
+          var t = rgb2hsl(a[i], a[i + 1], a[i + 2]), H = t[0], S = t[1], L = t[2], o = null;
+          if (H >= 150 && H <= 215 && S > .18) o = hsl2rgb(228, .14, Math.min(.75, L * .62));
+          else if (S < .18 && L > .35) o = hsl2rgb(222, .12, L * .42);
+          else if (H >= 30 && H <= 60 && S > .45) o = hsl2rgb(22, .95, Math.min(.62, L * .95));
+          else if (H >= 85 && H < 150 && S > .25) o = hsl2rgb(44, 1, Math.min(.6, L * 1.15));
+          if (o) { a[i] = o[0]; a[i + 1] = o[1]; a[i + 2] = o[2]; }
+        }
+        x.putImageData(d, 0, 0);
+      }
+      out[col] = c.toDataURL('image/png');
+    });
+    out.ratio = h / w;
+    return out;
+  }
+
+  function sword(c) {
+    return '<g transform="rotate(-18 82 60)"><path d="M80 28 L84 28 L84 66 L82 70 L80 66 Z" fill="#e7eef3"/><path d="M74 66 L90 66" stroke="' + c.trim + '" stroke-width="4"/><path d="M82 67 L82 78" stroke="#6b4a2b" stroke-width="4"/><circle cx="82" cy="80" r="2.6" fill="' + c.trim + '"/></g>';
+  }
+
+  function drawLogo(type, color) {
+    var c = TEAM[color], o = '', H = HEADS, r = H.ratio;
+    function headImg(x, y, w) { return '<image href="' + H[color] + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + (w * r).toFixed(1) + '" stroke="none"/>'; }
+    switch (type) {
+      case 'P':
+        o += base(c) + body(c, 70, 13, 19) + headImg(23, 27, 54);
+        break;
+      case 'N':
+        o += base(c) + body(c, 68, 19, 25) + sword(c) + headImg(14, 10, 70);
+        break;
+      case 'B':
+        o += base(c) + body(c, 68, 18, 24) + headImg(16, 17, 68);
+        o += '<path d="M42 24 L52 0 L62 24 Z" fill="' + c.arm + '"/><path d="M52 4 L52 21 M46.5 12.5 L57.5 12.5" fill="none" stroke="' + c.trim + '" stroke-width="3"/>';
+        break;
+      case 'R':
+        o += base(c) + body(c, 68, 20, 26) + headImg(16, 17, 68);
+        o += '<path d="M37 24 L37 7 L42.5 7 L42.5 11 L49 11 L49 7 L55 7 L55 11 L61.5 11 L61.5 7 L67 7 L67 24 Z" fill="' + c.arm + '"/>';
+        o += '<path d="M36 24 L68 24" stroke="' + c.trim + '" stroke-width="3.4"/><path d="M43 17.5 L61 17.5" stroke="' + c.armSh + '" stroke-width="2"/>';
+        break;
+      case 'Q':
+        o += base(c) + body(c, 68, 19, 26) + headImg(16, 17, 68);
+        o += crownPoints(c, 52, 23, 14, 18, 2);
+        [-14, 0, 14].forEach(function (d, i) { o += '<circle cx="' + (52 + d) + '" cy="' + (i === 1 ? 4 : 5.5) + '" r="3" fill="' + c.gem + '"/>'; });
+        break;
+      case 'K':
+        o += '<path d="M30 68 L22 86 L78 86 L70 68 Z" fill="' + c.trim + '"/>';
+        o += base(c) + body(c, 68, 20, 25) + headImg(16, 17, 68);
+        o += '<rect x="38" y="16" width="28" height="8" rx="2" fill="' + c.trim + '"/>';
+        o += '<polygon points="38,17 39.5,7 45,12 52,4 59,12 64.5,7 66,17" fill="' + c.trim + '"/>';
+        o += '<path d="M52 -2 L52 6 M48.5 1.5 L55.5 1.5" fill="none" stroke="' + c.trim + '" stroke-width="3.2" stroke-linecap="round"/>';
+        o += '<circle cx="52" cy="20" r="2.4" fill="' + c.gem + '"/>';
+        break;
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -2 100 100"><g stroke="' + c.line + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">' + o + '</g></svg>';
+  }
+
+  function ready(cb) {
+    if (HEADS || typeof document === 'undefined') return cb();
+    var img = new Image(), done = false;
+    function fin() { if (!done) { done = true; cb(); } }
+    img.onload = function () { try { HEADS = makeHeads(img); cache = {}; } catch (e) {} fin(); };
+    img.onerror = fin;
+    setTimeout(fin, 4000);
+    img.src = LOGO;
+  }
+
   var cache = {};
   function url(code) {
-    if (!cache[code]) cache[code] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(draw(code[1], code[0]));
+    if (!cache[code]) cache[code] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(HEADS ? drawLogo(code[1], code[0]) : draw(code[1], code[0]));
     return cache[code];
   }
-  root.DogPieces = { svg: function (code) { return draw(code[1], code[0]); }, url: url, NAMES: { K: 'King', Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight', P: 'Pawn' } };
+  root.DogPieces = { ready: ready, svg: function (code) { return draw(code[1], code[0]); }, url: url, NAMES: { K: 'King', Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight', P: 'Pawn' } };
   if (typeof module !== 'undefined') module.exports = root.DogPieces;
 })(typeof self !== 'undefined' ? self : this);

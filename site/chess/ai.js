@@ -1,5 +1,5 @@
 /* DagKnight Dog Chess - computer opponent (runs in a Web Worker). */
-importScripts('engine.js?v=202612221816');
+importScripts('engine.js?v=202612221818');
 
 var VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
 // piece-square tables from White's view, index 0 = a8

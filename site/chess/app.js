@@ -508,10 +508,12 @@
     beep('end'); render(); showResult();
   };
 
+  // ---------- start ----------
+  DogPieces.ready(start);
+  function start() {
   // meet the pack
   'KQRBNP'.split('').forEach(function (t) { $('cast').appendChild(img('w' + t)); });
 
-  // ---------- start ----------
   var q = new URLSearchParams(location.search).get('game');
   if (q && /^[a-z0-9]{8}$/.test(q)) { joinGame(q); return; }
   var saved = store('dogkChess');
@@ -524,5 +526,6 @@
     if (S.mode === 'ai' && !S.over && S.game.turn !== S.human) botMove();
   } else {
     newGame('ai');
+  }
   }
 })();
