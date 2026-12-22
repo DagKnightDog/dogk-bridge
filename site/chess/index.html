@@ -24,23 +24,24 @@
   a { color: var(--accent); }
   h1, h2, h3 { font-family: "Bricolage Grotesque", Inter, sans-serif; line-height: 1.1; margin: 0; }
   .page { width: min(1180px, 100% - 32px); margin: 0 auto; }
-  .intro { padding: 36px 0 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .intro { padding: 18px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
   .eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-  .intro h1 { font-size: 46px; margin: 8px 0 8px; }
-  .intro p { color: var(--muted); margin: 0; max-width: 620px; }
-  .game { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 26px; align-items: start; padding-bottom: 60px; }
+  .intro h1 { font-size: 34px; margin: 4px 0 4px; }
+  .intro p { color: var(--muted); margin: 0; max-width: 760px; font-size: 15px; }
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 26px; align-items: start; padding-bottom: 40px; }
 
   /* board */
-  .boardcol { min-width: 0; }
-  .player { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 4px 2px; }
+  .boardcol { min-width: 0; --bsz: min(680px, 100%, max(300px, calc(100vh - 330px))); width: var(--bsz); margin: 0 auto; }
+  @supports (height: 100svh) { .boardcol { --bsz: min(680px, 100%, max(300px, calc(100svh - 330px))); } }
+  .player { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 2px 2px; }
   .player .who { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-  .player .who img { width: 34px; height: 34px; }
+  .player .who img { width: 30px; height: 30px; }
   .player .who small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
   .player.turn .who { color: var(--accent); }
   .caps { display: flex; align-items: center; gap: 0; flex-wrap: wrap; justify-content: flex-end; }
   .caps img { width: 22px; height: 22px; margin-left: -5px; }
   .caps b { margin-left: 6px; color: var(--muted); font-size: 13px; }
-  .boardwrap { position: relative; width: 100%; max-width: 680px; }
+  .boardwrap { position: relative; width: 100%; }
   .board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 3px solid #0f4a44; box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(73,234,203,.25); user-select: none; -webkit-user-select: none; touch-action: none; }
   .sq { position: relative; aspect-ratio: 1; }
   .sq.l { background: var(--light); }
@@ -74,7 +75,7 @@
   .promo img { width: 100%; height: 100%; }
 
   /* side panel */
-  .side { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; position: sticky; top: 90px; }
+  .side { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; position: sticky; top: 84px; }
   .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--bg2); border-radius: 14px; padding: 4px; }
   .tabs button { background: none; color: var(--muted); border: 0; border-radius: 10px; padding: 10px 4px; font: 600 13.5px Inter, sans-serif; cursor: pointer; }
   .tabs button.on { background: var(--accent); color: #032423; }
@@ -95,7 +96,7 @@
   .status.think i { background: var(--gold); animation: blink 1s infinite; }
   .status.end i { background: var(--red); }
   @keyframes blink { 50% { opacity: .3; } }
-  .moves { margin-top: 14px; max-height: 260px; overflow: auto; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 6px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .moves { margin-top: 12px; max-height: min(260px, calc(100vh - 560px)); min-height: 44px; overflow: auto; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 6px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
   .moves .row { display: grid; grid-template-columns: 40px 1fr 1fr; padding: 3px 12px; }
   .moves .row:nth-child(even) { background: rgba(234,255,250,.03); }
   .moves .n { color: var(--muted); }
@@ -120,7 +121,8 @@
     .side { position: static; }
     .boardwrap { margin: 0 auto; }
     .howto { grid-template-columns: 1fr; }
-    .intro h1 { font-size: 36px; }
+    .intro h1 { font-size: 30px; }
+    .boardcol { --bsz: min(680px, 100%); }
   }
   /* ---- site header & footer (same as dagknightdog.com) ---- */
   header.site, footer.site { --bg2:#062a29; --line:rgba(73,234,203,.18); --teal:#49EACB; --ink:#eafffa; --muted:#9cc7bf; color:var(--ink); font-family:Inter, system-ui, sans-serif; line-height:1.5; }
@@ -267,8 +269,8 @@
   </div>
 </footer>
 
-<script src="engine.js?v=202612221813"></script>
-<script src="pieces.js?v=202612221813"></script>
-<script src="app.js?v=202612221813"></script>
+<script src="engine.js?v=202612221814"></script>
+<script src="pieces.js?v=202612221814"></script>
+<script src="app.js?v=202612221814"></script>
 </body>
 </html>
