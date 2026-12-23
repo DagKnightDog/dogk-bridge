@@ -70,6 +70,30 @@
   .chips span { background: rgba(73,234,203,.08); border: 1px solid rgba(73,234,203,.22); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
   .status { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; background: rgba(246,196,83,.10); border: 1px solid rgba(246,196,83,.35); color: #f8dc9a; border-radius: 14px; padding: 10px 16px; font-weight: 600; }
   .mig { margin-top: 0; }
+  .wl h2 { margin-bottom: 4px; }
+  .wl .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .wl .bar2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .wl input { flex: 1 1 280px; min-width: 0; background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; font: 14px ui-monospace, Menlo, monospace; }
+  .wl input:focus { outline: none; border-color: var(--accent); }
+  .wl .tog { background: transparent; color: var(--accent); border: 1px solid rgba(73,234,203,.45); border-radius: 12px; padding: 10px 14px; font: 600 14px Inter, sans-serif; cursor: pointer; }
+  .wl .found { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(73,234,203,.08); border: 1px solid rgba(73,234,203,.35); font-weight: 600; }
+  .wl .tbl { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .wl .row { display: grid; grid-template-columns: 56px minmax(0,1fr) 170px 110px; gap: 10px; padding: 10px 14px; align-items: center; font-variant-numeric: tabular-nums; }
+  .wl .row + .row { border-top: 1px solid var(--line); }
+  .wl .row.head { background: var(--bg2); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .wl .row .n { color: var(--muted); font-weight: 700; }
+  .wl .row .n.in { color: var(--accent); }
+  .wl .row a { color: var(--text); text-decoration: none; font-family: ui-monospace, Menlo, monospace; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wl .row a:hover { color: var(--accent); }
+  .wl .row .amt { text-align: right; font-weight: 700; }
+  .wl .row .t { text-align: right; color: var(--muted); font-size: 13px; }
+  .wl .row.me { background: rgba(73,234,203,.08); }
+  .wl .row .tag { margin-left: 6px; font: 700 11px Inter, sans-serif; color: #032423; background: var(--accent); border-radius: 999px; padding: 1px 7px; }
+  .wl .row.new { animation: wlnew 2.4s ease-out; }
+  @keyframes wlnew { from { background: rgba(246,196,83,.25); } to { background: transparent; } }
+  .wl .scroll { max-height: 560px; overflow: auto; }
+  @media (max-width: 640px) { .wl .row { grid-template-columns: 40px minmax(0,1fr) 120px; } .wl .row .t { display: none; } }
+
   .mig .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .mig .pct { font: 800 44px/1 "Bricolage Grotesque", sans-serif; color: var(--accent); font-variant-numeric: tabular-nums; }
   .mig .sub { color: var(--muted); font-size: 14px; margin-top: 6px; }
@@ -240,6 +264,15 @@
       <div class="drop" id="dropBox"><div class="dt"><span>🎁 前 200 个完成全部迁移的钱包可免费获得一枚 DOGK NFT</span><span><b id="dropN">…</b> / 200 名额已领</span></div><div class="db"><i id="dropFill"></i></div><div class="you hidden" id="dropYou"></div><small>每个钱包一枚 DOGK NFT，将在 2027 年 3 月 17 日兑换结束后由项目钱包发放。钱包须在 2026 年 12 月 19 日上午 9:30（澳东时间）之前持有 KRC-20 DOGK，并兑换全部余额。之后新建的钱包不符合条件。</small></div>
       <div class="sub" style="margin-top:12px">实时链上数据 · 每分钟更新</div>
     </section>
+    <!-- Migrated wallets -->
+    <section class="panel wl" id="wlPanel">
+      <h2>已迁移钱包</h2>
+      <p class="sub">所有已完成兑换的钱包，链上实时数据。# 为该钱包在 NFT 空投中的排名：前 200 名可免费获得一枚 DOGK NFT。</p>
+      <div class="bar2"><input id="wlQ" placeholder="粘贴你的 Kaspa 地址，查看你的排名" autocomplete="off" spellcheck="false"><button class="tog" id="wlTog" type="button">…</button></div>
+      <div class="found hidden" id="wlFound"></div>
+      <div class="tbl"><div class="row head"><span>#</span><span>钱包</span><span style="text-align:right">已迁移 DOGK</span><span style="text-align:right">时间</span></div><div class="scroll" id="wlRows"></div></div>
+    </section>
+
 
     <!-- Connect -->
     <section class="panel" id="connectPanel">
@@ -409,6 +442,43 @@
   }
   tickStatus(); setInterval(tickStatus, 1000);
 
+
+  // ----------------------------------------------------------------------- migrated wallets list
+  const WL = {"latest": "最新兑换", "all": "全部 {n} 个钱包", "back": "只看最新", "you": "🎉 第 {n} / 200 名：已为此钱包预留一枚 DOGK NFT。", "late": "第 {n} 名：此钱包已迁移，但在前 200 名之后。", "none": "此钱包尚未迁移。", "nores": "没有匹配的已迁移钱包。", "now": "刚刚", "m": "{n} 分钟前", "h_": "{n} 小时前", "d": "{n} 天前", "you_tag": "你"};
+  let wlData = [], wlAll = false, wlSeen = null;
+  const wlShort = a => a.replace("kaspa:", "").slice(0, 8) + "…" + a.slice(-6);
+  const wlAgo = ts => { const s = (Date.now() - ts) / 1000; if (s < 90) return WL.now; if (s < 3600) return WL.m.replace("{n}", Math.round(s / 60)); if (s < 86400) return WL.h_.replace("{n}", Math.round(s / 3600)); return WL.d.replace("{n}", Math.round(s / 86400)); };
+  function renderWallets() {
+    const q = ($("wlQ").value || "").trim().toLowerCase().replace(/^kaspa:/, "");
+    let list = wlData.slice();
+    if (q) list = list.filter(w => w.addr.toLowerCase().includes(q));
+    else if (!wlAll) list = list.slice().sort((a, b) => b.ts - a.ts).slice(0, 10);
+    const box = $("wlRows"); box.textContent = "";
+    if (!list.length) { const r = document.createElement("div"); r.className = "row"; r.style.gridTemplateColumns = "1fr"; r.textContent = q ? WL.nores : "…"; box.appendChild(r); }
+    for (const w of list) {
+      const r = document.createElement("div"); r.className = "row" + (account && w.addr === account ? " me" : "") + (wlSeen && !wlSeen.has(w.addr) ? " new" : "");
+      const n = document.createElement("span"); n.className = "n" + (w.rank <= 200 ? " in" : ""); n.textContent = w.rank;
+      const cell = document.createElement("span"); cell.style.minWidth = "0"; cell.style.display = "flex"; cell.style.alignItems = "center";
+      const a = document.createElement("a"); a.href = "https://explorer.kaspa.org/addresses/" + w.addr; a.target = "_blank"; a.rel = "noopener"; a.title = w.addr; a.textContent = wlShort(w.addr); cell.appendChild(a);
+      if (account && w.addr === account) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = WL.you_tag; cell.appendChild(tg); }
+      const amt = document.createElement("span"); amt.className = "amt"; amt.textContent = fmt(w.amt).split(".")[0];
+      const t = document.createElement("span"); t.className = "t"; t.textContent = wlAgo(w.ts);
+      r.append(n, cell, amt, t); box.appendChild(r);
+    }
+    $("wlTog").textContent = wlAll ? WL.back : WL.all.replace("{n}", wlData.length);
+    $("wlTog").style.display = q ? "none" : "";
+    // exact address lookup
+    const f = $("wlFound");
+    if (q.length > 40) {
+      const hit = wlData.find(w => w.addr.toLowerCase().replace(/^kaspa:/, "") === q);
+      f.textContent = hit ? (hit.rank <= 200 ? WL.you : WL.late).replace("{n}", hit.rank) : WL.none;
+      show("wlFound");
+    } else show("wlFound", false);
+    wlSeen = new Set(wlData.map(w => w.addr));
+  }
+  $("wlQ").addEventListener("input", renderWallets);
+  $("wlTog").addEventListener("click", () => { wlAll = !wlAll; renderWallets(); });
+
   // ----------------------------------------------------------------------- migration progress
   const SUPPLY = 227000000000000000n; // 2.27B DOGK, 8 decimals
   const short = v => { const n = Number(v) / 1e8; return n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : n.toFixed(0); };
@@ -416,12 +486,12 @@
     try {
       let total = 0n, swaps = 0, next = "";
       const wallets = new Set();
-      const first = new Map();
+      const first = new Map(); const amts = new Map();
       for (let page = 0; page < 40; page++) {
         const d = await getJSON(`${C.kasplex}/v1/krc20/oplist?tick=${C.tick}&address=${C.burn}${next ? `&next=${next}` : ""}`);
         for (const op of d.result || []) {
           if (String(op.op).toLowerCase() === "transfer" && op.to === C.burn && op.opAccept === "1" && !op.opError && Number(op.mtsAdd) >= C.opens * 1000) {
-            total += BigInt(op.amt); swaps++; wallets.add(op.from); const ts = Number(op.mtsAdd); if (!first.has(op.from) || first.get(op.from) > ts) first.set(op.from, ts);
+            total += BigInt(op.amt); swaps++; wallets.add(op.from); amts.set(op.from, (amts.get(op.from) || 0n) + BigInt(op.amt)); const ts = Number(op.mtsAdd); if (!first.has(op.from) || first.get(op.from) > ts) first.set(op.from, ts);
           }
         }
         next = d.next;
@@ -436,6 +506,7 @@
       $("migSwaps").textContent = swaps.toLocaleString();
       $("migWallets").textContent = wallets.size.toLocaleString();
       const order = [...first.entries()].filter(([a]) => a !== "kaspa:qryltc45cpydk8ugtk8g3p3ngzgpgg4f3k9m8zh0qyf5mg5u2tfjy5u3r3gw4").sort((a, b) => a[1] - b[1]).map(([a]) => a);
+      wlData = order.map((a, i) => ({ addr: a, rank: i + 1, amt: amts.get(a) || 0n, ts: first.get(a) })); renderWallets();
       const taken = Math.min(200, order.length);
       $("dropN").textContent = taken; $("dropFill").style.width = (taken / 2) + "%";
       const pos = account ? order.indexOf(account) + 1 : 0;
