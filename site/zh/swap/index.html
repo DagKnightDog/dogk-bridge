@@ -505,7 +505,7 @@
       $("migAmt").textContent = fmt(total).split(".")[0];
       $("migSwaps").textContent = swaps.toLocaleString();
       $("migWallets").textContent = wallets.size.toLocaleString();
-      const order = [...first.entries()].filter(([a]) => a !== "kaspa:qryltc45cpydk8ugtk8g3p3ngzgpgg4f3k9m8zh0qyf5mg5u2tfjy5u3r3gw4").sort((a, b) => a[1] - b[1]).map(([a]) => a);
+      const order = [...first.entries()].sort((a, b) => a[1] - b[1]).map(([a]) => a);
       wlData = order.map((a, i) => ({ addr: a, rank: i + 1, amt: amts.get(a) || 0n, ts: first.get(a) })); renderWallets();
       const taken = Math.min(200, order.length);
       $("dropN").textContent = taken; $("dropFill").style.width = (taken / 2) + "%";
