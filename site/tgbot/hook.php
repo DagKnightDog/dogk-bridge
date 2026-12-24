@@ -9,6 +9,7 @@ if (($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? '') !== ($cfg['webhook_
 @mkdir($DATA, 0700, true);
 $u = json_decode(file_get_contents('php://input'), true);
 http_response_code(200);
+if (function_exists('fastcgi_finish_request')) { ignore_user_abort(true); fastcgi_finish_request(); }
 if (!$u) exit;
 
 function tg($method, $params) {
@@ -103,6 +104,7 @@ $uid = $m['from']['id'] ?? 0;
 if (!limit_ok("user_$uid", 15, 3600)) exit;
 if (!limit_ok('global_day', (int)($cfg['daily_cap'] ?? 500), 86400)) { reply($chat, $STATIC[$lang]['help'], $m['message_id']); exit; }
 
+tg('sendChatAction', ['chat_id' => $chat, 'action' => 'typing']);
 $facts = include __DIR__ . '/facts.php';
 $system = "You are the official DOGK helper bot in the DagKnight Dog Telegram groups. Answer holders' questions using ONLY the facts below.\n"
  . "Rules:\n- Reply in the same language the user wrote in (Chinese → Simplified Chinese, otherwise English). Friendly, short (under 90 words), plain text, no markdown. Use the exact links from the facts.\n"
@@ -116,14 +118,19 @@ $body = ['systemInstruction' => ['parts' => [['text' => $system]]],
          'contents' => [['role' => 'user', 'parts' => [['text' => mb_substr($q, 0, 1500) . $context]]]],
          'generationConfig' => ['maxOutputTokens' => 4096, 'temperature' => 0.3]];
 $answer = '';
-foreach (array_unique(array_filter([$cfg['model'] ?? 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'])) as $model) {
-    for ($try = 0; $try < 2 && $answer === ''; $try++) {
+$thinkOff = ['gemini-2' => ['thinkingBudget' => 0], 'gemini-3' => ['thinkingLevel' => 'minimal']];
+foreach (array_unique(array_filter([$cfg['fast_model'] ?? 'gemini-3.5-flash-lite', $cfg['model'] ?? 'gemini-3.5-flash', 'gemini-2.5-flash'])) as $model) {
+    $useThink = true;
+    for ($try = 0; $try < 3 && $answer === ''; $try++) {
+        $b = $body;
+        if ($useThink) foreach ($thinkOff as $pre => $tc) if (strpos($model, $pre) === 0) $b['generationConfig']['thinkingConfig'] = $tc;
         $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent');
-        curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 40,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $cfg['gemini_key']], CURLOPT_POSTFIELDS => json_encode($body)]);
+        curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $cfg['gemini_key']], CURLOPT_POSTFIELDS => json_encode($b)]);
         $r = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
         $j = json_decode((string)$r, true);
         if ($code < 300) { foreach (($j['candidates'][0]['content']['parts'] ?? []) as $p) if (isset($p['text']) && empty($p['thought'])) $answer .= $p['text']; break 2; }
+        if ($code == 400 && $useThink && isset($b['generationConfig']['thinkingConfig'])) { $useThink = false; continue; }
         if ($code == 404) break;
         if (!in_array($code, [429, 500, 503, 504])) break 2;
         usleep(1200000);
