@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOGK Solitaire: free Klondike solitaire with DagKnight cards | DagKnight Dog</title>
+<meta name="description" content="Play free Klondike solitaire with DagKnight Dog cards. Draw one or three, drag or tap to move, undo anytime and beat your best score.">
+<meta property="og:title" content="DOGK Solitaire | DagKnight Dog">
+<meta property="og:description" content="Free Klondike solitaire with DagKnight Dog cards. Can you clear the deck?">
+<meta property="og:url" content="https://dagknightdog.com/solitaire/">
+<meta property="og:image" content="https://dagknightdog.com/dogk-logo.jpg">
+<link rel="canonical" href="https://dagknightdog.com/solitaire/">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#04201f; --bg2:#032423; --card:#0a3331; --line:rgba(234,255,250,.10); --text:#eafffa; --muted:#9cc7bf; --accent:#49eacb; --gold:#f6c453; --red:#ff8a7a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 Inter,system-ui,sans-serif; }
+  a { color:var(--accent); }
+  h1,h2,h3 { font-family:"Bricolage Grotesque",Inter,sans-serif; }
+  /* ---- site header & footer (same as dagknightdog.com) ---- */
+  header.site, footer.site { --bg2:#062a29; --line:rgba(73,234,203,.18); --teal:#49EACB; --ink:#eafffa; --muted:#9cc7bf; color:var(--ink); font-family:Inter, system-ui, sans-serif; line-height:1.5; }
+  header.site a, footer.site a { color:inherit; }
+  header.site img, footer.site img { max-width:100%; display:block; }
+  header.site .wrap, footer.site .wrap { width:min(1180px, 100% - 32px); max-width:none; margin-inline:auto; padding:0; display:block; height:auto; }
+  header.site { position:sticky; top:0; z-index:20; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); background:rgba(4,32,31,.72); border-bottom:1px solid var(--line); }
+  header.site .nav { display:flex; align-items:center; gap:20px; height:72px; }
+  header.site .brand, footer.site .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:"Bricolage Grotesque", Inter, sans-serif; font-weight:800; font-size:20px; color:var(--ink); }
+  header.site .brand img, footer.site .brand img { width:40px; height:40px; border-radius:0; }
+  header.site .links { display:flex; gap:26px; margin-left:auto; font-weight:600; font-size:15px; }
+  header.site .links a { text-decoration:none; color:var(--muted); margin:0; }
+  header.site .links a:hover { color:var(--ink); }
+  header.site .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 18px; border-radius:14px; font-weight:700; text-decoration:none; background:var(--teal); color:#032423; transition:transform .15s, background .15s; }
+  header.site .btn:hover { transform:translateY(-2px); background:#7ff3dc; }
+  header.site .menu { display:none; margin-left:auto; background:none; border:1px solid var(--line); color:var(--ink); border-radius:12px; width:46px; height:46px; font-size:20px; cursor:pointer; padding:0; }
+  header.site .ndrop { position:relative; display:flex; align-items:center; }
+  header.site .ndrop-t span { font-size:11px; margin-left:3px; }
+  header.site .ndrop-m { display:none; position:absolute; top:100%; left:-14px; min-width:170px; padding:8px; margin-top:10px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; box-shadow:0 16px 40px rgba(0,0,0,.35); flex-direction:column; gap:2px; z-index:30; }
+  header.site .ndrop-m::before { content:""; position:absolute; left:0; right:0; top:-12px; height:12px; }
+  header.site .ndrop:hover .ndrop-m, header.site .ndrop:focus-within .ndrop-m { display:flex; }
+  header.site .ndrop-m a { padding:9px 12px; border-radius:10px; color:var(--muted); }
+  header.site .ndrop-m a:hover { background:rgba(73,234,203,.1); color:var(--ink); }
+  footer.site { border-top:1px solid var(--line); padding:56px 0 36px; margin-top:40px; background:var(--bg2); font-size:16px; }
+  footer.site .foot { display:grid; grid-template-columns:1.4fr 1fr 1fr 1.6fr; gap:32px; }
+  footer.site .foot h4 { margin:0 0 12px; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); font-family:Inter, sans-serif; }
+  footer.site .foot ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  footer.site .foot a { color:var(--muted); text-decoration:none; }
+  footer.site .foot a:hover { color:var(--ink); }
+  footer.site .foot p { color:var(--muted); margin:0; font-size:14.5px; }
+  footer.site .copy { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
+  @media (max-width: 860px) {
+    header.site .links { display:none; position:absolute; top:72px; left:0; right:0; flex-direction:column; gap:0; background:var(--bg2); border-bottom:1px solid var(--line); padding:8px 16px 16px; }
+    header.site .links.open { display:flex; }
+    header.site .links a { padding:12px 0; border-bottom:1px solid var(--line); }
+    header.site .menu { display:block; }
+    header.site .nav .btn { display:none; }
+    header.site .ndrop { flex-direction:column; align-items:stretch; }
+    header.site .ndrop-m { display:flex; position:static; margin:0; padding:0 0 0 14px; background:none; border:0; box-shadow:none; min-width:0; }
+    header.site .ndrop-m::before { display:none; }
+    header.site .ndrop-m a { border-radius:0; padding:12px 0; border-bottom:1px solid var(--line); }
+    header.site .ndrop-t span { display:none; }
+    footer.site .foot { grid-template-columns:1fr 1fr; }
+  }
+  .lang-sw{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid rgba(73,234,203,.35);border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;color:#eafffa;white-space:nowrap}.lang-sw:hover{border-color:#49EACB;background:rgba(73,234,203,.08)}@media (max-width:860px){.lang-sw{margin-left:auto;padding:6px 10px}.lang-sw + .btn{display:none}}
+
+  .sol { max-width:960px; margin:0 auto; padding:22px 16px 40px; }
+  .sol-top { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .sol-top h1 { margin:0; font-size:clamp(26px,4vw,38px); line-height:1.05; }
+  .sol-top p { margin:4px 0 0; color:var(--muted); font-size:14.5px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .bar button { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:12px; padding:8px 13px; font:600 14px Inter,sans-serif; cursor:pointer; }
+  .bar button:hover:not(:disabled) { border-color:var(--accent); }
+  .bar button:disabled { opacity:.45; cursor:default; }
+  .bar .pri { background:var(--accent); color:#062a24; border-color:var(--accent); }
+  .bar #autoBtn { background:var(--gold); color:#2a1d00; border-color:var(--gold); }
+  .stats { display:flex; gap:16px; color:var(--muted); font-size:13.5px; margin:0 0 12px; flex-wrap:wrap; }
+  .stats b { color:var(--text); font-variant-numeric:tabular-nums; }
+  .felt { background:radial-gradient(120% 90% at 50% 0%, #0e4a44 0%, #072e2b 60%, #052422 100%); border:1px solid var(--line); border-radius:20px; padding:16px; box-shadow:inset 0 0 60px rgba(0,0,0,.35); }
+  #board { position:relative; width:100%; min-height:420px; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .slot { position:absolute; left:0; top:0; width:var(--cw); height:var(--ch); border:2px dashed rgba(234,255,250,.14); border-radius:calc(var(--cw)*.09); display:flex; align-items:center; justify-content:center; color:rgba(234,255,250,.18); font:800 calc(var(--cw)*.34) "Bricolage Grotesque",sans-serif; }
+  .stock-slot { cursor:pointer; }
+  .card { position:absolute; left:0; top:0; width:var(--cw); height:var(--ch); border-radius:calc(var(--cw)*.09); transition:transform .16s ease; cursor:grab; will-change:transform; }
+  .card.drag { transition:none; cursor:grabbing; filter:drop-shadow(0 10px 18px rgba(0,0,0,.45)); }
+  .card .face,.card .back { position:absolute; inset:0; border-radius:inherit; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+  .card .face { display:none; background:linear-gradient(180deg,#ffffff,#eefbf8); color:#0b2a27; border:1px solid #cfe9e3; }
+  .card.up .face { display:block; } .card.up .back { display:none; }
+  .card.red .face { color:#d7263d; }
+  .card .back { background:repeating-linear-gradient(45deg,#0e5b52 0 8px,#0b4a43 8px 16px); border:3px solid #eafffa; display:flex; align-items:center; justify-content:center; }
+  .card .back img { width:62%; border-radius:50%; background:#0d3b36; box-shadow:0 0 0 3px #49eacb; }
+  .cr { position:absolute; display:flex; flex-direction:column; align-items:center; line-height:1; }
+  .cr b { font:800 calc(var(--cw)*.2) "Bricolage Grotesque",sans-serif; } .cr i { font-style:normal; font-size:calc(var(--cw)*.18); }
+  .tl { top:6%; left:7%; } .br { bottom:6%; right:7%; transform:rotate(180deg); }
+  .pip,.ace { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(var(--cw)*.5); }
+  .ace { font-size:calc(var(--cw)*.7); }
+  .fc { position:absolute; inset:22% 16%; display:flex; align-items:center; justify-content:center; border-radius:10px; background:linear-gradient(160deg,#dff7f1,#bfeee3); border:1px solid #9fdccc; }
+  .card.red .fc { background:linear-gradient(160deg,#ffe9ea,#ffd3d6); border-color:#f3aab0; }
+  .fc img { width:72%; border-radius:50%; }
+  .fc b { position:absolute; right:6%; bottom:2%; font:800 calc(var(--cw)*.2) "Bricolage Grotesque",sans-serif; }
+  .shake { animation:sh .3s; } @keyframes sh { 25%{margin-left:-4px} 75%{margin-left:4px} }
+  #win { position:fixed; inset:0; z-index:5000; display:flex; align-items:center; justify-content:center; background:rgba(2,18,17,.72); overflow:hidden; }
+  #win[hidden] { display:none; }
+  .win-card { position:relative; z-index:2; background:var(--card); border:1px solid var(--accent); border-radius:22px; padding:28px 30px; text-align:center; max-width:360px; }
+  .win-card img { width:90px; border-radius:50%; box-shadow:0 0 0 4px var(--accent); }
+  .win-card h2 { margin:12px 0 4px; font-size:30px; } .win-card p { color:var(--muted); margin:0 0 18px; }
+  .win-card button { border:0; border-radius:14px; background:var(--accent); color:#062a24; font:800 16px Inter; padding:12px 22px; cursor:pointer; }
+  .cf { position:absolute; top:-20px; width:9px; height:14px; border-radius:2px; animation:fall 3s linear forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+  .how { color:var(--muted); font-size:14px; margin-top:18px; } .how b { color:var(--text); }
+  @media (max-width:600px) { .felt { padding:8px; border-radius:14px; } .sol { padding:14px 8px 30px; } }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="/"><img src="/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp" alt="" width="40" height="40">DagKnight Dog</a>
+    <nav class="links" id="links">
+      <a href="/#bridge">KCC-20 Bridge</a>
+      <a href="/#story">Story</a>
+      <a href="/#tokenomics">Tokenomics</a>
+      <a href="/meme/">Memes</a>
+      <a href="/chess/">Chess</a>
+      <div class="ndrop"><a class="ndrop-t" href="/nfts/">NFTs <span aria-hidden="true">▾</span></a><div class="ndrop-m"><a href="/nfts/">Collection</a><a href="/nfts/rarity/">Rarity</a><a href="/nfts/dex/">NFT Dex</a></div></div>
+      <a href="/#buy">Where to Buy</a>
+    </nav>
+    <a class="lang-sw" href="/zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+    <a class="btn btn-pri" href="https://kron.technology/token/9ce23bf7b73a24e288e6b61f55a4097f4bb17ab3e0df66d720163ca58df4a045" target="_blank" rel="noopener">Buy on KRON</a>
+    <button class="menu" aria-label="Menu" aria-expanded="false" onclick="var l=document.getElementById('links');var o=l.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+  </div>
+</header>
+<main class="sol">
+  <div class="sol-top">
+    <div><h1>DOGK Solitaire</h1><p>Classic Klondike with DagKnight Dog cards. Build each suit from Ace to King.</p></div>
+    <div class="bar">
+      <button id="newBtn" class="pri" type="button">New game</button>
+      <button id="undoBtn" type="button" disabled>Undo</button>
+      <button id="drawBtn" type="button" title="Switch between drawing 1 or 3 cards">Draw 1</button>
+      <button id="autoBtn" type="button" hidden>Auto-finish</button>
+    </div>
+  </div>
+  <div class="stats"><span>Moves <b id="moves">0</b></span><span>Time <b id="time">0:00</b></span><span>Best <b id="best">–</b></span></div>
+  <div class="felt"><div id="board" aria-label="Solitaire table"></div></div>
+  <p class="how"><b>How to play:</b> drag cards, or tap a card to send it to the best spot. Click the deck to draw. Stack down in alternating colours, move only Kings to empty columns, and build each suit up from Ace to King on the four spots at the top right. Ctrl+Z undoes your last move.</p>
+</main>
+<div id="win" hidden><div class="win-card"><img src="/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp" alt=""><h2>You won! 🐾</h2><p id="winTxt"></p><button id="again" type="button">Play again</button></div></div>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="brand" href="/"><img src="/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp" alt="" width="40" height="40">$DOGK</a><p style="margin-top:12px">The Guardian of Kaspa.</p></div>
+      <div><h4>Useful links</h4><ul><li><a href="/#bridge">KCC-20 bridge</a></li><li><a href="https://kaspa.com/tokens/marketplace/token/DOGK" target="_blank" rel="noopener">Buy on KaspaCom</a></li><li><a href="/nfts/">NFT collection</a></li><li><a href="/nfts/rarity/">NFT rarity</a></li><li><a href="/meme/">Meme Maker</a></li><li><a href="/chess/">DOGK Chess</a></li><li><a href="/solitaire/">DOGK Solitaire</a></li><li><a href="https://coinmarketcap.com/currencies/dagknight-dog/" target="_blank" rel="noopener">Chart</a></li><li><a href="https://drive.google.com/drive/folders/1iIllmQDEjRgg91FNkWGEi9phHu1q-AEa" target="_blank" rel="noopener">Media Kit</a></li></ul></div>
+      <div><h4>Socials</h4><ul><li><a href="https://t.me/dagknightdog" target="_blank" rel="noopener">Telegram</a></li><li><a href="https://x.com/DagKnightDog" target="_blank" rel="noopener">Twitter</a></li><li><a href="https://www.youtube.com/@DagKnightDog" target="_blank" rel="noopener">Youtube</a></li></ul></div>
+      <div><h4>Disclaimer</h4><p>Dagknight Dog is a speculative memecoin with no promises of financial return and is subject to volatility. Trading memecoins carries high risk.</p></div>
+    </div>
+    <div class="copy">Copyright © 2026 DagKnight Dog | All rights reserved.</div>
+  </div>
+</footer>
+<script src="solitaire.js?v=202612251334"></script>
+<script src="/tgbot/chat.js" defer></script>
+</body>
+</html>
