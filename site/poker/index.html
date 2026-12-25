@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOGK Poker: free Texas Hold'em vs bots with play chips | DagKnight Dog</title>
+<meta name="description" content="Play free Texas Hold'em poker against five DagKnight Dog bots. Play chips only, no sign-up, no real money and nothing to buy.">
+<meta property="og:title" content="DOGK Poker | DagKnight Dog">
+<meta property="og:description" content="Free Texas Hold'em vs DagKnight Dog bots. Play chips only.">
+<meta property="og:url" content="https://dagknightdog.com/poker/">
+<meta property="og:image" content="https://dagknightdog.com/dogk-logo.jpg">
+<link rel="canonical" href="https://dagknightdog.com/poker/">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#04201f; --bg2:#032423; --card:#0a3331; --line:rgba(234,255,250,.10); --text:#eafffa; --muted:#9cc7bf; --accent:#49eacb; --gold:#f6c453; --red:#ff8a7a; }
+  * { box-sizing:border-box; }
+  html { overflow-y:scroll; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 Inter,system-ui,sans-serif; }
+  a { color:var(--accent); }
+  h1,h2,h3 { font-family:"Bricolage Grotesque",Inter,sans-serif; }
+  /* ---- site header & footer (same as dagknightdog.com) ---- */
+  header.site, footer.site { --bg2:#062a29; --line:rgba(73,234,203,.18); --teal:#49EACB; --ink:#eafffa; --muted:#9cc7bf; color:var(--ink); font-family:Inter, system-ui, sans-serif; line-height:1.5; }
+  header.site a, footer.site a { color:inherit; }
+  header.site img, footer.site img { max-width:100%; display:block; }
+  header.site .wrap, footer.site .wrap { width:min(1180px, 100% - 32px); max-width:none; margin-inline:auto; padding:0; display:block; height:auto; }
+  header.site { position:sticky; top:0; z-index:20; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); background:rgba(4,32,31,.72); border-bottom:1px solid var(--line); }
+  header.site .nav { display:flex; align-items:center; gap:20px; height:72px; }
+  header.site .brand, footer.site .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:"Bricolage Grotesque", Inter, sans-serif; font-weight:800; font-size:20px; color:var(--ink); }
+  header.site .brand img, footer.site .brand img { width:40px; height:40px; border-radius:0; }
+  header.site .links { display:flex; gap:26px; margin-left:auto; font-weight:600; font-size:15px; }
+  header.site .links a { text-decoration:none; color:var(--muted); margin:0; }
+  header.site .links a:hover { color:var(--ink); }
+  header.site .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 18px; border-radius:14px; font-weight:700; text-decoration:none; background:var(--teal); color:#032423; transition:transform .15s, background .15s; }
+  header.site .btn:hover { transform:translateY(-2px); background:#7ff3dc; }
+  header.site .menu { display:none; margin-left:auto; background:none; border:1px solid var(--line); color:var(--ink); border-radius:12px; width:46px; height:46px; font-size:20px; cursor:pointer; padding:0; }
+  header.site .ndrop { position:relative; display:flex; align-items:center; }
+  header.site .ndrop-t span { font-size:11px; margin-left:3px; }
+  header.site .ndrop-m { display:none; position:absolute; top:100%; left:-14px; min-width:170px; padding:8px; margin-top:10px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; box-shadow:0 16px 40px rgba(0,0,0,.35); flex-direction:column; gap:2px; z-index:30; }
+  header.site .ndrop-m::before { content:""; position:absolute; left:0; right:0; top:-12px; height:12px; }
+  header.site .ndrop:hover .ndrop-m, header.site .ndrop:focus-within .ndrop-m { display:flex; }
+  header.site .ndrop-m a { padding:9px 12px; border-radius:10px; color:var(--muted); }
+  header.site .ndrop-m a:hover { background:rgba(73,234,203,.1); color:var(--ink); }
+  footer.site { border-top:1px solid var(--line); padding:56px 0 36px; margin-top:40px; background:var(--bg2); font-size:16px; }
+  footer.site .foot { display:grid; grid-template-columns:1.4fr 1fr 1fr 1.6fr; gap:32px; }
+  footer.site .foot h4 { margin:0 0 12px; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); font-family:Inter, sans-serif; }
+  footer.site .foot ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  footer.site .foot a { color:var(--muted); text-decoration:none; }
+  footer.site .foot a:hover { color:var(--ink); }
+  footer.site .foot p { color:var(--muted); margin:0; font-size:14.5px; }
+  footer.site .copy { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
+  @media (max-width: 860px) {
+    header.site .links { display:none; position:absolute; top:72px; left:0; right:0; flex-direction:column; gap:0; background:var(--bg2); border-bottom:1px solid var(--line); padding:8px 16px 16px; }
+    header.site .links.open { display:flex; }
+    header.site .links a { padding:12px 0; border-bottom:1px solid var(--line); }
+    header.site .menu { display:block; }
+    header.site .nav .btn { display:none; }
+    header.site .ndrop { flex-direction:column; align-items:stretch; }
+    header.site .ndrop-m { display:flex; position:static; margin:0; padding:0 0 0 14px; background:none; border:0; box-shadow:none; min-width:0; }
+    header.site .ndrop-m::before { display:none; }
+    header.site .ndrop-m a { border-radius:0; padding:12px 0; border-bottom:1px solid var(--line); }
+    header.site .ndrop-t span { display:none; }
+    footer.site .foot { grid-template-columns:1fr 1fr; }
+  }
+  .lang-sw{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid rgba(73,234,203,.35);border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;color:#eafffa;white-space:nowrap}.lang-sw:hover{border-color:#49EACB;background:rgba(73,234,203,.08)}@media (max-width:860px){.lang-sw{margin-left:auto;padding:6px 10px}.lang-sw + .btn{display:none}}
+
+  .pk { max-width:1080px; margin:0 auto; padding:22px 16px 40px; }
+  .pk-top { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  .pk-top h1 { margin:0; font-size:clamp(26px,4vw,38px); line-height:1.05; }
+  .pk-top p { margin:4px 0 0; color:var(--muted); font-size:14.5px; }
+  .stats { display:flex; gap:16px; color:var(--muted); font-size:13.5px; flex-wrap:wrap; align-items:center; }
+  .stats b { color:var(--text); font-variant-numeric:tabular-nums; }
+  .stats button { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:12px; padding:7px 12px; font:600 13px Inter,sans-serif; cursor:pointer; }
+  .table { position:relative; height:560px; margin-top:44px; }
+  .felt { position:absolute; inset:70px 90px; border-radius:200px; background:radial-gradient(120% 100% at 50% 30%, #0f5149 0%, #083531 62%, #052523 100%); border:10px solid #0a2220; box-shadow:0 0 0 2px var(--line), inset 0 0 70px rgba(0,0,0,.45), 0 20px 50px rgba(0,0,0,.35); }
+  .felt .mark { position:absolute; left:50%; top:22%; transform:translateX(-50%); opacity:.08; width:120px; border-radius:50%; }
+  .center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:10px; z-index:2; }
+  #board { display:flex; gap:8px; }
+  #pot { font:800 18px "Bricolage Grotesque",sans-serif; color:var(--gold,#f5c84c); min-height:22px; }
+  .pc { width:58px; height:82px; border-radius:8px; background:linear-gradient(180deg,#fff,#eefbf8); color:#0b2a27; border:1px solid #cfe9e3; box-shadow:0 2px 6px rgba(0,0,0,.35); position:relative; flex:none; }
+  .pc.red { color:#d7263d; }
+  .pc b { position:absolute; top:5px; left:7px; font:800 20px "Bricolage Grotesque",sans-serif; line-height:1; }
+  .pc i { position:absolute; top:27px; left:8px; font-style:normal; font-size:15px; line-height:1; }
+  .pc span { position:absolute; right:6px; bottom:4px; font-size:30px; line-height:1; }
+  .pc.back { background:repeating-linear-gradient(45deg,#0e5b52 0 7px,#0b4a43 7px 14px); border:3px solid #eafffa; display:flex; align-items:center; justify-content:center; }
+  .pc.back img { width:64%; border-radius:50%; box-shadow:0 0 0 2px #49eacb; }
+  .pc.slot { background:none; border:2px dashed rgba(234,255,250,.13); box-shadow:none; }
+  .pc.dim { opacity:.45; }
+  .seat { position:absolute; width:170px; display:flex; flex-direction:column; align-items:center; z-index:3; transition:opacity .2s; }
+  .seat .hole { display:flex; gap:4px; height:82px; margin-bottom:-14px; }
+  .seat:not(.s0) .pc { width:48px; height:68px; } .seat:not(.s0) .hole { height:68px; }
+  .seat:not(.s0) .pc b { font-size:17px; } .seat:not(.s0) .pc span { font-size:24px; } .seat:not(.s0) .pc i { top:23px; font-size:13px; }
+  .plate { position:relative; display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:7px 14px 7px 7px; min-width:150px; box-shadow:0 8px 20px rgba(0,0,0,.35); }
+  .plate img { width:36px; height:36px; border-radius:50%; background:#0d3b36; }
+  .nm { font:700 14px Inter,sans-serif; color:var(--text); white-space:nowrap; } .ch { font:600 13px Inter; color:var(--gold,#f5c84c); font-variant-numeric:tabular-nums; }
+  .seat.turn .plate { border-color:var(--accent); box-shadow:0 0 0 3px rgba(73,234,203,.3), 0 8px 20px rgba(0,0,0,.35); }
+  .seat.winner .plate { border-color:var(--gold,#f5c84c); box-shadow:0 0 0 3px rgba(245,200,76,.35); }
+  .seat.folded { opacity:.45; }
+  .bet { margin-top:6px; background:rgba(0,0,0,.4); border:1px solid rgba(245,200,76,.4); color:var(--gold,#f5c84c); border-radius:999px; padding:2px 10px; font:700 12.5px Inter; }
+  .lbl { margin-top:4px; color:var(--accent); font:700 12px Inter; text-transform:uppercase; letter-spacing:.06em; }
+  .dbtn { position:absolute; top:76px; right:4px; width:24px; height:24px; border-radius:50%; background:#fff; color:#062a24; font:800 12px Inter; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.4); z-index:4; }
+  .s0 .dbtn { top:90px; }
+  .s0 { left:50%; bottom:0; transform:translateX(-50%); }
+  .s1 { left:0; top:58%; } .s2 { left:0; top:6%; } .s3 { left:50%; top:-14px; transform:translateX(-50%); }
+  .s4 { right:0; top:6%; } .s5 { right:0; top:58%; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 14px; min-height:66px; }
+  #msg { color:var(--muted); font-size:14.5px; flex:1 1 260px; }
+  #actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  #actions[hidden], #raiseWrap[hidden], [hidden] { display:none !important; }
+  #raiseWrap { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .controls button { border:1px solid var(--line); background:var(--bg2); color:var(--text); border-radius:12px; padding:10px 16px; font:700 14px Inter,sans-serif; cursor:pointer; }
+  .controls button:hover { border-color:var(--accent); }
+  .controls .q { padding:7px 10px; font-size:12.5px; }
+  #foldBtn { background:#3a1418; border-color:#6b2730; }
+  #callBtn, #dealBtn, #rebuyBtn { background:var(--accent); color:#062a24; border-color:var(--accent); }
+  #raiseBtn { background:var(--gold,#f5c84c); color:#2a1d00; border-color:var(--gold,#f5c84c); min-width:130px; }
+  #raiseAmt { width:150px; accent-color:var(--gold,#f5c84c); }
+  .how { color:var(--muted); font-size:14px; margin-top:18px; } .how b { color:var(--text); }
+  @media (max-width:760px) {
+    .table { height:600px; } .felt { inset:90px 10px 120px; border-radius:120px; }
+    .seat { width:120px; } .plate { min-width:110px; padding:5px 9px 5px 5px; } .plate img { width:28px; height:28px; }
+    .pc { width:44px; height:62px; } .pc b { font-size:16px; } .pc i { top:21px; font-size:12px; } .pc span { font-size:22px; }
+    .seat:not(.s0) .pc { width:34px; height:48px; } .seat:not(.s0) .hole { height:48px; } .seat:not(.s0) .pc span, .seat:not(.s0) .pc i { display:none; }
+    #board { gap:4px; } .s1 { top:50%; } .s5 { top:50%; } .s2,.s4 { top:13%; } .s3 { top:0; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="/"><img src="/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp" alt="" width="40" height="40">DagKnight Dog</a>
+    <nav class="links" id="links">
+      <a href="/#bridge">KCC-20 Bridge</a>
+      <a href="/#story">Story</a>
+      <a href="/#tokenomics">Tokenomics</a>
+      <div class="ndrop"><a class="ndrop-t" href="/chess/" style="color:var(--ink)">Games <span aria-hidden="true">▾</span></a><div class="ndrop-m"><a href="/chess/">Chess</a><a href="/solitaire/">Solitaire</a><a href="/poker/">Poker</a><a href="/meme/">Memes</a></div></div>
+      <div class="ndrop"><a class="ndrop-t" href="/nfts/">NFTs <span aria-hidden="true">▾</span></a><div class="ndrop-m"><a href="/nfts/">Collection</a><a href="/nfts/rarity/">Rarity</a><a href="/nfts/dex/">NFT Dex</a></div></div>
+      <a href="/#buy">Where to Buy</a>
+    </nav>
+    <a class="lang-sw" href="/zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+    <a class="btn btn-pri" href="https://kron.technology/token/9ce23bf7b73a24e288e6b61f55a4097f4bb17ab3e0df66d720163ca58df4a045" target="_blank" rel="noopener">Buy on KRON</a>
+    <button class="menu" aria-label="Menu" aria-expanded="false" onclick="var l=document.getElementById('links');var o=l.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+  </div>
+</header>
+<main class="pk">
+  <div class="pk-top">
+    <div><h1>DOGK Poker</h1><p>Texas Hold'em against five DagKnight Dog bots. Free play chips only, no real money.</p></div>
+    <div class="stats"><span>Chips <b id="myChips">1,000</b></span><span>Hands <b id="hands">0</b></span><span>Won <b id="won">0</b></span><span>Biggest pot <b id="biggest">0</b></span><button id="resetBtn" type="button">Reset chips</button></div>
+  </div>
+  <div class="table">
+    <div class="felt"><img class="mark" src="/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp" alt=""></div>
+    <div class="center"><div id="pot"></div><div id="board"></div></div>
+    <div id="seats"></div>
+  </div>
+  <div class="controls">
+    <div id="msg"></div>
+    <div id="actions" hidden>
+      <button id="foldBtn" type="button">Fold</button>
+      <button id="callBtn" type="button">Check</button>
+      <span id="raiseWrap"><button class="q" data-q="0.5" type="button">½ pot</button><button class="q" data-q="1" type="button">Pot</button><button class="q" data-q="max" type="button">Max</button><input id="raiseAmt" type="range" aria-label="Raise amount"><button id="raiseBtn" type="button">Raise</button></span>
+    </div>
+    <button id="dealBtn" type="button" hidden>Deal</button>
+    <button id="rebuyBtn" type="button" hidden>Rebuy 1,000 chips</button>
+  </div>
+  <p class="how"><b>How to play:</b> standard No-Limit Texas Hold'em, blinds 10/20. Make the best five-card hand from your two cards and the five on the table. Keys: F fold, C check or call, R raise, Enter deals the next hand. Your chips are saved in this browser. <b>Play chips have no value and can't be bought, sold or swapped for DOGK or KAS.</b></p>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="brand" href="/"><img src="/assets/kSJZN1wS3sEUt7eftzx5CRtlI.webp" alt="" width="40" height="40">$DOGK</a><p style="margin-top:12px">The Guardian of Kaspa.</p></div>
+      <div><h4>Useful links</h4><ul><li><a href="/#bridge">KCC-20 bridge</a></li><li><a href="https://kaspa.com/tokens/marketplace/token/DOGK" target="_blank" rel="noopener">Buy on KaspaCom</a></li><li><a href="/nfts/">NFT collection</a></li><li><a href="/nfts/rarity/">NFT rarity</a></li><li><a href="/meme/">Meme Maker</a></li><li><a href="/chess/">DOGK Chess</a></li><li><a href="/solitaire/">DOGK Solitaire</a></li><li><a href="/poker/">DOGK Poker</a></li><li><a href="https://coinmarketcap.com/currencies/dagknight-dog/" target="_blank" rel="noopener">Chart</a></li><li><a href="https://drive.google.com/drive/folders/1iIllmQDEjRgg91FNkWGEi9phHu1q-AEa" target="_blank" rel="noopener">Media Kit</a></li></ul></div>
+      <div><h4>Socials</h4><ul><li><a href="https://t.me/dagknightdog" target="_blank" rel="noopener">Telegram</a></li><li><a href="https://x.com/DagKnightDog" target="_blank" rel="noopener">Twitter</a></li><li><a href="https://www.youtube.com/@DagKnightDog" target="_blank" rel="noopener">Youtube</a></li></ul></div>
+      <div><h4>Disclaimer</h4><p>Dagknight Dog is a speculative memecoin with no promises of financial return and is subject to volatility. Trading memecoins carries high risk.</p></div>
+    </div>
+    <div class="copy">Copyright © 2026 DagKnight Dog | All rights reserved.</div>
+  </div>
+</footer>
+<script src="poker.js?v=202612251400"></script>
+<script src="/tgbot/chat.js" defer></script>
+</body>
+</html>
