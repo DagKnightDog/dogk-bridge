@@ -17,6 +17,7 @@
 <style>
   :root { --bg:#04201f; --bg2:#032423; --card:#0a3331; --line:rgba(234,255,250,.10); --text:#eafffa; --muted:#9cc7bf; --accent:#49eacb; --gold:#f6c453; --red:#ff8a7a; }
   * { box-sizing:border-box; }
+  html { overflow-y:scroll; }
   html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 Inter,system-ui,sans-serif; }
   a { color:var(--accent); }
   h1,h2,h3 { font-family:"Bricolage Grotesque",Inter,sans-serif; }
@@ -120,7 +121,7 @@
       <a href="/#story">Story</a>
       <a href="/#tokenomics">Tokenomics</a>
       <a href="/meme/">Memes</a>
-      <a href="/chess/">Chess</a>
+      <div class="ndrop"><a class="ndrop-t" href="/chess/" style="color:var(--ink)">Games <span aria-hidden="true">▾</span></a><div class="ndrop-m"><a href="/chess/">Chess</a><a href="/solitaire/">Solitaire</a></div></div>
       <div class="ndrop"><a class="ndrop-t" href="/nfts/">NFTs <span aria-hidden="true">▾</span></a><div class="ndrop-m"><a href="/nfts/">Collection</a><a href="/nfts/rarity/">Rarity</a><a href="/nfts/dex/">NFT Dex</a></div></div>
       <a href="/#buy">Where to Buy</a>
     </nav>
