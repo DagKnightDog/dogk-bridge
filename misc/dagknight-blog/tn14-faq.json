@@ -1,0 +1,6 @@
+[
+["What is Kaspa Testnet 14?", "A public test network launched on 25 December 2026 to try Kaspa's post-quantum upgrade, including the QuHash UTXO commitment and SPHINCS+, WOTS+C and finite-field opcodes, before they reach mainnet. Its coins have no value."],
+["When is Kaspa's post-quantum hard fork?", "Developers are targeting late January 2027 for the PQAI hard fork. It's a target rather than a fixed date, and depends on testing and community adoption."],
+["Do I need to move my KAS?", "No. Existing Schnorr and ECDSA addresses stay valid after the fork. Moving to a quantum-safe address will be optional once wallets support it."],
+["What is QuHash?", "QuHash is a hash-based replacement for MuHash, the 32-byte commitment to every unspent coin stored in each Kaspa block header. Being hash-based, it's designed to stay secure against quantum computers."]
+]

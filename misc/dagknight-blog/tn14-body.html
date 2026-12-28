@@ -1,0 +1,44 @@
+<p class="lead">Kaspa's Testnet 14 went live on 25 December 2026, putting the network's post-quantum upgrade into public testing. It runs the new QuHash UTXO commitment and a set of hash-based signature opcodes, about a month before the PQAI hard fork core developers are aiming for in late January 2027.</p>
+
+<h2>What launched</h2>
+<p>Core developer Ori Newman published <strong>rusty-kaspa v2.3.0-tn14.1</strong> and brought up Testnet 14 on Christmas Day. It's a practice network: the coins have no value, and builders, miners and node runners can try the new rules before anything touches mainnet. Node operators join it with <code>--testnet --netsuffix=14</code>.</p>
+<p>The code being tested is the same set of changes planned for the January fork, but it isn't final. Anything that breaks or needs reworking on Testnet 14 gets fixed before a mainnet date is locked in.</p>
+
+<h2>The four things being tested</h2>
+<h3>1. QuHash replaces MuHash</h3>
+<p>Every Kaspa block header carries a 32-byte commitment to the full set of unspent coins (the UTXO set). That commitment lets a node check it holds exactly the right list of coins without replaying the whole chain, which matters for fast syncing and pruning. Today it's built with <strong>MuHash</strong>, which relies on the same kind of maths that a large quantum computer could attack. <strong>QuHash</strong> is the hash-based replacement. Michael Sutton and contributor FreshAir08 are building a queue-based version of it.</p>
+
+<h3>2. SPHINCS+ signatures</h3>
+<p>SPHINCS+ (standardised by NIST as SLH-DSA) is a signature scheme built only from hash functions, so it doesn't depend on the elliptic-curve maths behind today's Schnorr and ECDSA signatures. One key can sign many times. The trade-off is size: SPHINCS+ signatures are much larger and slower to check than Schnorr signatures.</p>
+
+<h3>3. WOTS+C one-time signatures</h3>
+<p>WOTS+C is also hash-based, but each key is meant to sign only once. In return it gives much smaller signatures, which suits Kaspa's UTXO model, where a coin is spent once and change can go to a fresh address.</p>
+
+<h3>4. Finite-field maths opcodes</h3>
+<p>New script opcodes for finite-field arithmetic let Kaspa scripts and covenants verify cryptographic proofs on L1, including STARK proofs like those produced by StarkWare's Stwo prover. STARKs are themselves hash-based, so this lines up with the same post-quantum direction, and it opens the door to more advanced apps and L2s settling on Kaspa.</p>
+
+<h2>Why now: quantum and AI</h2>
+<p>The fork is called <strong>PQAI</strong>, for Post-Quantum and AI. In his 13 December roadmap, Newman was clear that Schnorr and ECDSA haven't been broken. The concern is longer term: a capable quantum computer could one day forge elliptic-curve signatures, and fast-improving AI-assisted cryptanalysis is eroding confidence in how long those schemes will hold. Hash-based cryptography is one of the most conservative ways to hedge against both, and Kaspa is moving its key pieces over before it's an emergency rather than after.</p>
+<p>It builds on earlier quantum-safety work in the ecosystem, such as Michael Sutton's <a href="/blog/michael-sutton-quantum-resistant-kas-vault/">quantum-resistant KAS vault</a>. Our <a href="/blog/kaspa-quantum-resistance/">guide to Kaspa's quantum resistance</a> covers the background.</p>
+
+<h2>What it means for KAS holders</h2>
+<ul>
+<li><strong>You don't need to do anything yet.</strong> Testnet 14 doesn't touch real KAS.</li>
+<li><strong>Existing addresses keep working.</strong> Schnorr and ECDSA addresses stay valid after the fork.</li>
+<li><strong>Moving is optional, and comes later.</strong> Once wallets support the new hash-based address types, holders will be able to move KAS to them if they want. Newman is also working on hardware-wallet support.</li>
+<li><strong>Beware of scams.</strong> No one needs your seed phrase for this upgrade. Any message saying you must "migrate" or "upgrade" your KAS urgently is fake.</li>
+</ul>
+
+<h2>What it means for miners and node runners</h2>
+<p>PQAI is a hard fork, so once a mainnet activation point is set, nodes and pools will need to upgrade to the release that includes it before that point. Until then, Testnet 14 is the place to try the new build and report problems.</p>
+
+<h2>Timeline</h2>
+<ul>
+<li><strong>13 Dec 2026:</strong> Ori Newman publishes the PQAI roadmap.</li>
+<li><strong>25 Dec 2026:</strong> Testnet 14 goes live (rusty-kaspa v2.3.0-tn14.1).</li>
+<li><strong>Late January 2027:</strong> target for the PQAI hard fork on mainnet.</li>
+</ul>
+<p>The January date is a target, not a promise. Newman has said consensus changes still depend on community discussion and adoption, and what Testnet 14 turns up over the next month will decide whether the schedule holds.</p>
+
+<h2>And DAGKnight?</h2>
+<p>Work on the DAGKnight consensus protocol carries on in parallel. The post-quantum fork changes how Kaspa signs transactions and commits to its coin set. DAGKnight changes how blocks are ordered and how fast the network can safely run. They're separate upgrades. See our <a href="/blog/dagknight-status-2026/">DAGKnight status update</a> for where that stands.</p>
