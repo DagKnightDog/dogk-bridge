@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   var TOKEN = "9ce23bf7b73a24e288e6b61f55a4097f4bb17ab3e0df66d720163ca58df4a045";
-  var KRON = "https://kron.technology/token/" + TOKEN;
+  var KRON = "https://kascov.io/#/mainnet/token/" + TOKEN;
   var BURN = "kaspa:qzzylvjcu09vwf5nehpqjg3ze7mlkawvjg605xpfhrzm6xlk3vsxuf7f87j83";
   var API = "https://api.kasplex.org/v1/krc20/oplist?tick=DOGK&address=" + BURN;
   var OPENS = 1797483600, CLOSES = 1805259600; // 17 Dec 2026 / 17 Mar 2027, 4:00 pm AEDT
