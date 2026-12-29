@@ -72,3 +72,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('dk-open')) close(); });
   try { if (sessionStorage.getItem('dogk_chat_open')) open(); } catch (e) {}
 })();
+
+/* sitewide: official token ID bar, swap countdown, live migration counter */
+(function () { if (window.__dkMig) return; window.__dkMig = 1; var s = document.createElement('script'); s.src = '/tgbot/migration.js?v=1'; s.defer = true; document.head.appendChild(s); })();
