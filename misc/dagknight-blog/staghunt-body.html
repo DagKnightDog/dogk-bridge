@@ -1,0 +1,59 @@
+<p class="lead">Kaspa co-founder Yonatan Sompolinsky, known online as hashdag, has published a short paper called <strong>Project Staghunt: A Six Pager on Coordination Markets</strong>. It describes a system where people make binding promises of the form "I'll do this if enough others do too", and those promises only execute when everyone's conditions are met at once. Here's what it says, in plain English, and why it touches on Kaspa.</p>
+
+<h2>The idea in one paragraph</h2>
+<p>Lots of good things don't happen even though most people want them. Not because anyone cheats, but because nobody wants to move first and be left on their own. Staghunt proposes a market for conditional commitments, so a group can move together the moment enough of them are ready, without anyone taking the first-mover risk.</p>
+
+<h2>Moloch vs Azazel: two kinds of coordination failure</h2>
+<p>The paper starts with two classic game theory puzzles. In the <strong>Prisoner's Dilemma</strong>, people are tempted to betray each other. hashdag calls that failure <em>Moloch</em>. In Rousseau's <strong>Stag Hunt</strong>, hunters would all do better catching a stag together, but each one risks going home empty-handed if the others chase rabbits instead. hashdag calls this second failure <em>Azazel</em>.</p>
+<p>His argument is that many real-world failures are Azazel, not Moloch. People already want to cooperate. What's missing isn't a central authority keeping them in line, but a tool that lets them commit together safely.</p>
+
+<h2>Why talking isn't enough</h2>
+<p>Group chats, polls and petitions don't solve a stag hunt, because none of them are binding. Saying "I'm in" costs nothing, so nobody fully trusts it. Staghunt's answer is the <strong>binding intent</strong>, which the paper calls an <strong>intendo</strong>: "I will do X if N others do X." It builds on the idea of assurance contracts from economics.</p>
+<p>The paper notes earlier attempts like PledgeBank, The Point (which turned into Groupon) and Kickstarter, and says they stayed stuck in one niche or drifted into petitions and activism. Staghunt is meant to be general-purpose, with three design principles:</p>
+<ul>
+<li><strong>Endogenous incentives:</strong> the reasons to join come from the market itself.</li>
+<li><strong>Different thresholds for different people:</strong> one person might need 5 others to commit, someone else might need 50.</li>
+<li><strong>Conditions on outside events:</strong> an intendo can depend on external state, including other intendos.</li>
+</ul>
+<p>It adds two more requirements. Commitments should stay <strong>confidential</strong>, so nobody is exposed early, and the system should plug into attention so a movement can actually build momentum.</p>
+
+<h2>How it works: Stag, Pack and Hunt</h2>
+<ul>
+<li><strong>Stag:</strong> a single coordination market. It sets the goal, what happens when it triggers, and who's eligible to join.</li>
+<li><strong>Pack:</strong> the gathering phase. Intendos pile up around the Stag, and people can join or drop out. Nobody can see how close it is to triggering.</li>
+<li><strong>Hunt:</strong> the moment it resolves. The largest group whose conditions are all met executes together. Anyone left over stays in the Pack for later.</li>
+</ul>
+<p>Four rules hold the design together:</p>
+<ol>
+<li><strong>Coordinated atomicity:</strong> everyone in the qualifying group executes at the same time, or no one does.</li>
+<li><strong>Accumulation opacity:</strong> you can't tell how close a Pack is to activating.</li>
+<li><strong>Capital multiplexing:</strong> the same funds can back several Stags at once, and whichever triggers first gets them.</li>
+<li><strong>Composability:</strong> one Stag's result can feed into another, like Lego bricks.</li>
+</ol>
+<p>The paper argues that multiplexing and composability only really work on crypto rails, where commitments are programmable, unlike traditional payment systems that sit in separate silos.</p>
+
+<h2>Where Kaspa comes in</h2>
+<p>The clearest crypto example in the paper is <strong>liquidity migration</strong>. It points to roughly $5.7 billion of liquidity sitting on BNB Chain. Liquidity providers rarely move on their own, because a lone LP on a new chain has no one to trade with. With Staghunt, each LP could commit to moving to another chain, with <strong>Kaspa</strong>, Solana and Tempo given as examples, once enough total liquidity commits alongside them, say $5M, $50M or $500M. Until then, their capital stays put and keeps earning.</p>
+<p>Kaspa is only named as an example destination. The paper doesn't describe any integration or partnership, but it's easy to see why a fast, decentralised L1 would want a tool that lets liquidity arrive all at once instead of trickling in.</p>
+
+<h2>The real-time decentralisation link</h2>
+<p>One section will sound familiar to anyone following DAGKnight. hashdag argues that financial coordination needs <strong>real-time decentralisation</strong>: once a Pack crosses its threshold, the result has to be ordered on-chain quickly and fairly. Any gap between triggering and settlement is a chance for someone to manipulate the outcome.</p>
+<p>He uses Bitcoin and Ethereum as comparisons. With around 15% of hashrate willing to include a transaction, Bitcoin only guarantees inclusion within about an hour, and Ethereum within about a minute and a half. That's the same problem Kaspa's design attacks: fast ordering without giving up decentralisation, which is what GHOSTDAG and the coming <a href="/blog/yonatan-sompolinsky-kaspa-holy-grail/">DAGKnight upgrade</a> are built for.</p>
+
+<h2>Other use cases in the paper</h2>
+<ul>
+<li><strong>Launching a platform:</strong> a parent-focused streaming service where users commit their subscription only if enough others join. A funder pays a reward if the threshold isn't reached, which makes signing up a no-lose move.</li>
+<li><strong>Spreading the word privately:</strong> cryptographic tools called designated verifier proofs let people share commitments peer to peer while keeping them deniable and off the record.</li>
+<li><strong>Paying for the computation:</strong> whoever starts a Stag covers the running costs at first, and later the Pack itself can fund them through fees.</li>
+</ul>
+
+<h2>The technical stack</h2>
+<p>The hardest part is working out, at any moment, the largest group whose conditions are all satisfied. For simple, "monotone" conditions (more people joining only ever helps), hashdag says this can be updated very efficiently. Conditions like "only if the Pack stays below X" are much harder (NP-hard in general), so they're left out of scope.</p>
+<p>To keep the Pack hidden, the paper proposes <strong>threshold fully homomorphic encryption (FHE)</strong>, which computes on encrypted data, plus a small multi-party computation step to decrypt only when a valid group is found. FHE is very slow, roughly 100,000 to 1,000,000 times slower than normal computation at 128-bit security, so the plan is a mixed mode that encrypts only about 5% of the logic.</p>
+
+<h2>What's still missing</h2>
+<p>It's a six-page concept paper, not a launch. There's no timeline, no roadmap and no token mentioned. The full architecture is promised in longer versions of the document, and parts of it, like how the privacy and fee pieces fit together, are only sketched. Treat it as a direction rather than a product.</p>
+
+<h2>Why it matters</h2>
+<p>The paper ends on a bigger idea: the internet has no proper layer that lets temporary, purpose-built groups act together on shared digital state. Staghunt is pitched as that layer. Coming from the person behind GHOSTDAG and DAGKnight, it's a sign of where hashdag thinks fast, decentralised blockchains like Kaspa can go next: not just moving money quickly, but letting whole groups move together.</p>
+<p>You can read the original six-pager at <a href="https://hashd.ag/project-staghunt-six-pager.pdf" rel="noopener" target="_blank">hashd.ag</a>.</p>

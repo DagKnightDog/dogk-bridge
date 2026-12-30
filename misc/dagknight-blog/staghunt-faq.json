@@ -1,0 +1,6 @@
+[
+["What is Project Staghunt?", "A six-page concept paper by Kaspa co-founder Yonatan Sompolinsky (hashdag) describing coordination markets: systems where people make binding commitments that only execute once enough others commit too."],
+["What is an intendo?", "Staghunt's name for a binding intent of the form \"I will do X if N others do X\". Intendos gather in a Pack and execute together when everyone's conditions are met."],
+["Is Project Staghunt built on Kaspa?", "Not yet. The paper names Kaspa as an example destination for liquidity migrating from BNB Chain, but it doesn't describe any integration, partnership or launch date."],
+["Is there a Staghunt token?", "No. The paper doesn't mention a token, a timeline or a roadmap. Be wary of anyone selling a Staghunt token."]
+]
